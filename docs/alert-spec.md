@@ -33,12 +33,12 @@ Figma: страница **Alert**, набор **Alert** (`6947:14128`). 15 ва�
 | **Warning** | `Background/Tinted/Warning` | `Text&Icon/Primary` | `Text&Icon/Primary` | `Text&Icon/Primary` | `ic_warning_amber` / `ic_warning` / `ic_WarningCircle` |
 | **Good** | `Background/Tinted/Good` | `Text&Icon/Primary` | `Text&Icon/Primary` | `Text&Icon/Primary` | `ic_check_circle` / `ic_check_circle` / `ic_CheckCircle` |
 | **Tech** | `Background/Tinted/Neutral` | `Text&Icon/Primary` | `Text&Icon/Primary` | `Text&Icon/Primary` | `ic_info` / `ic_info` / `ic_Info` |
-| **Negative** | `Background/Tinted/Negative` | `Text&Icon/Negative` | `Text&Icon/Negative` | `Text&Icon/Negative` | `ic_declined` / `ic_declined` / `ic_MinusCircle` |
+| **Negative** | `Background/Tinted/Negative` | `Text&Icon/Primary` | `Text&Icon/Primary` | `Text&Icon/Primary` | `ic_declined` / `ic_declined` / `ic_MinusCircle` |
 
 **Принцип цвета текста:**
 - Alert — **структурный** компонент (см. `COLOR-PALETTE.md` §3.3). Фон `Background/Tinted/*`, текст — обычные `Text&Icon/Primary`, **независимо от темы**. В Light: Zinc/950 на пастельном tinted; в Dark: Zinc/50 на тёмном tinted (Green/900 / Blue/900 / Amber/900 и т.д.). Иерархия title vs description задаётся **типографикой** (Medium/Bold vs Regular), не цветом.
 - Парный набор `Text&Icon/on Tinted/*` (theme-invariant чёрный) — **не** для структурных компонентов. Он применяется только в атомарных color-coded элементах (chat bubble, badge, chip, soft-кнопка), где плашка остаётся пастельной и в Dark.
-- **Negative** — особый случай: `Text&Icon/Negative` подчёркивает urgency для destructive-сценариев. В других типах семантика уже даётся фоном + иконкой; цветной текст там — лишний шум.
+- **Negative — как все остальные типы** (с 2026-12-01): текст **и иконка** = `Text&Icon/Primary`, семантику несёт **только красный фон** `Background/Tinted/Negative`. Прежний красный текст/иконка (`Text&Icon/Negative`) отменён: в тёмной теме Red/400 на Red/800 давал ~2.9:1 — мимо WCAG AA (4.5 для мелкого текста), а цветной текст на tinted-фоне и так «лишний шум» (ровно та логика, что уже действует для 4 остальных типов). Теперь Negative — не спецслучай.
 
 **Note:** Все иконки следуют конвенции `ic_*` префикса и **outline-стиля** во всех размерах (16 / 24 / 32). Для Compact используется 16-вариант, для Standard — 24, для Card — 32.
 
@@ -138,12 +138,12 @@ Alert (VERTICAL, FIXED 328, padding=spacing/3 (12), gap=spacing/4 (16), radius=1
 
 | Слой | Стиль | Цвет |
 |---|---|---|
-| Compact body | `Base/Body 2` (14/20) | `Text&Icon/Primary` (Negative: `Text&Icon/Negative`) |
-| Standard title | `Base/Body 1 Medium` (16/24) — был Body 2 Medium, поднят чтобы балансировать с 24-иконкой | `Text&Icon/Primary` (Negative: `Text&Icon/Negative`) |
-| Standard description | `Base/Body 2` (14/20) | `Text&Icon/Primary` (Negative: `Text&Icon/Negative`) |
-| Card title | `Heading/H4 Bold` — был Body 1 Medium, поднят до H4 Bold чтобы балансировать с 32-иконкой (outline) | `Text&Icon/Primary` (Negative: `Text&Icon/Negative`) |
-| Card description | `Base/Body 2` (14/20) | `Text&Icon/Primary` (Negative: `Text&Icon/Negative`) |
-| Card supporting | `Caption/caption-md` (12/16) | `Text&Icon/Primary` (Negative: `Text&Icon/Negative`) |
+| Compact body | `Base/Body 2` (14/20) | `Text&Icon/Primary` |
+| Standard title | `Base/Body 1 Medium` (16/24) — был Body 2 Medium, поднят чтобы балансировать с 24-иконкой | `Text&Icon/Primary` |
+| Standard description | `Base/Body 2` (14/20) | `Text&Icon/Primary` |
+| Card title | `Heading/H4 Bold` — был Body 1 Medium, поднят до H4 Bold чтобы балансировать с 32-иконкой (outline) | `Text&Icon/Primary` |
+| Card description | `Base/Body 2` (14/20) | `Text&Icon/Primary` |
+| Card supporting | `Caption/caption-md` (12/16) | `Text&Icon/Primary` |
 
 **Принцип:** иерархия задаётся **типографикой** (Bold 16 → Regular 14 → Regular 12), не цветом. `Text&Icon/Tertiary` не применяется — на тёмных tinted-фонах (Dark theme, Green/900, Blue/900…) даёт слабый контраст.
 
@@ -209,6 +209,13 @@ interface AlertProps {
 ---
 
 ## 11. История решений
+
+**2026-12-01 — Negative: текст и иконка → `Text&Icon/Primary` (сверка Android LAA-4409, контраст Supporting в Dark).**
+- **Что изменилось:** Negative перестал быть спецслучаем. Title / Description / Supporting **и иконка** переведены с `Text&Icon/Negative` на **`Text&Icon/Primary`** во всех 3 стилях (Compact / Standard / Card). Семантику Negative несёт **только** красный фон `Background/Tinted/Negative`. §3 таблица + принцип, §7 таблица.
+- **Почему:** в Dark `Text&Icon/Negative` = Red/400 на фоне Red/800 давал подписи Supporting (12sp) ~**2.9:1** — мимо WCAG AA (4.5). Прежний Tertiary был ещё хуже (1.7:1). Primary в Dark = Zinc/50 → ~8.1:1 ✓, в Light = Zinc/950 на Red/50 ✓. Цветной текст на tinted-фоне и так избыточен (та же логика, что для Info/Warning/Good/Tech). Отменяет решение «Negative — красный текст ради urgency» (2026-04-30 / §История).
+- **Иконка тоже Primary** (решение Дмитрия 2026-12-01): минус-кружок нейтральный, тревогу держит красный фон. Иконка Negative в Dark была Red/400 на Red/800 = те же ~2.9:1 (мимо даже 3:1 для не-текста).
+- ⚠️ **Side-note (не блокирует):** фактический `Background/Tinted/Negative` в Dark = Red/**800** (#991B1B), тогда как канон §2.2/§3 обещает tinted-dark = **900**-shade. Рассинхрон токена — отдельная мелочь в цветовой трек; на выбранный фикс не влияет (Primary проходит AA и на 800, и на 900).
+- **Остаётся:** привести Figma-компонент (rebind text + icon Negative → Primary, 3 стиля) + публикация UI-Kit вручную. iOS/Android: Negative text/icon → `Token.Color.TextIcon.primary`.
 
 **2026-11-17 — сверка со спринтом Android 26.13 (уточнения прозы, канон не менялся).**
 - **Tinted в Dark = 900-shade** (не 800). Нормативная проза §3/§6/§7 приведена к канону `COLOR-PALETTE.md` §2.2: Green/900, Blue/900, Warning = **Amber/900** (переход 800→900 зафиксирован в палитре 2026-05-07). Датированные записи до 2026-05-07 оставлены как есть (тогда Dark был 800).
