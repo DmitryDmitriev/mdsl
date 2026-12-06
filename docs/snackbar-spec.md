@@ -65,8 +65,10 @@ Snackbar (COMPONENT) — pill-плашка, fixed width 344, padding варьи�
 | Параметр | Значение | Токен |
 |---|---|---|
 | Container width | 344 px | hardcoded (демонстрационное) |
-| Container min-h (`One line`) | 48 | `control-height/md` |
-| Container min-h (`Two lines`) | 68 / 112 (longer action) | hardcoded под контент |
+| Container **min-height** (`One line`) | 48 | `control-height/md` |
+| Container **min-height** (`Two lines`) | 68 / 112 (longer action) | hardcoded |
+
+> **Высота = хаг под контент + min-height (канон, выверено в Figma 2026-12-06).** Значения выше — это **минимальная** высота, а не фиксированная. Плашка **растёт вместе с текстом**: supporting-text `textAutoResize = HEIGHT` (ширина `FILL`, перенос по строкам), контейнер хагает высоту и не опускается ниже min-height. Поэтому длинный текст (3+ строки) увеличивает плашку, а не обрезается. ⚠️ Ранее компонент был собран с **жёсткой** высотой (`primaryAxisSizingMode/counterAxisSizingMode = FIXED`, text `autoResize = NONE`) — бокс не рос под контент (вопрос разработки). Исправлено по всем 10 вариантам, см. §История.
 | Padding vertical | 12 | `spacing/3` |
 | Padding left | 16 | `spacing/4` |
 | Padding right | 16 (text-only без action/close); 0 при наличии action button или close affordance — trailing-компонент сам задаёт правый край | `spacing/4` / — |
@@ -190,6 +192,8 @@ Snackbar использует **`Elevation/Floating`** — единый shadow-�
 ---
 
 ## 12. История миграций
+
+**2026-12-06 — высота: хаг под контент + min-height вместо жёсткой фикс-высоты (вопрос разработки).** Разработка: «бокс не делается больше под контент». Инспекция Figma-мастера `Snackbar` `4326:440`: все 10 вариантов собраны с жёсткой высотой (корень `primary/counterAxisSizingMode = FIXED`, supporting-text `textAutoResize = NONE`, высота прибита к 48/68/112) — бокс не рос при длинном тексте, контент обрезался. Это дрейф от спеки (спека всегда говорила `min-h` = **минимальная**). Фикс по всем 10 вариантам: supporting-text `textAutoResize = HEIGHT` (ширина `FILL`); контейнеры хагают высоту (VERTICAL-корни `primaryAxisSizingMode = AUTO`; HORIZONTAL-корни `counterAxisSizingMode = AUTO`; content-фреймы longer-action хагают); на корни выставлен `minHeight` = 48 / 68 / 112 по варианту. Проверено ростом: длинный текст даёт 48→104 / 68→160 / 112→152, минимумы держатся. Типографика не затрагивалась. Требует ручного re-publish UI-Kit + Android/iOS: высоты трактовать как min-height, высоту контейнера считать по контенту.
 
 **2026-12-06 — supporting-text: отменён адаптив по строкам, единый `Base/Body 2` (вопрос разработки + сверка с M3).** Разработка указала на проблемы адаптива (one-line `Base/Body 1` 16/24 → two-line `Base/Body 2` 14/20): скачок высоты снекбара при рантайм-пересчёте числа строк и пустоты от разницы высот шрифтов. Сверка с **Material 3**: у M3-снекбара текст = **Body Medium 14/20 для любого числа строк**, адаптивного переключения типа нет — то есть наш one-line `Base/Body 1` (16/24) был **отступлением от M3**, закодированным на аудите 2026-05-12 («Figma верна») без сверки с первоисточником. **Новый канон: supporting-text = `Base/Body 2` (14/20) для всех конфигураций** (one line / two lines / longer action); `# of lines` влияет только на высоту контейнера. Это возврат к M3. §3 / §Типографика / §L98. Требует: правка Figma-мастера (`Snackbar` `4326:440`, one-line варианты: supporting-text `Base/Body 1` → `Base/Body 2`) + ручной re-publish UI-Kit + Android/iOS убирают авто-переключение.
 
