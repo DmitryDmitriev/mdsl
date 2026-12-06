@@ -40,7 +40,7 @@ Snackbar — temporary surface для feedback'а пользователю по�
 
 ```
 Snackbar (COMPONENT) — pill-плашка, fixed width 344, padding варьируется
-├── Supporting text (TEXT) — Base/Body 1 (16/24) для One line; Base/Body 2 (14/20) для Two lines / longer action
+├── Supporting text (TEXT) — Base/Body 2 (14/20) для всех (one line / two lines / longer action)
 ├── Action button (INSTANCE: Button sm Ghost Inverted) — опц., 4-line иконка/текст
 └── Close affordance (INSTANCE: ButtonIcon Ghost Inverted, container 48×48, icon 24×24) — опц., при Show close affordance=True;
     в «Text & longer action» — в нижней action-строке справа от action button
@@ -91,11 +91,14 @@ Snackbar (COMPONENT) — pill-плашка, fixed width 344, padding варьи�
 
 | Элемент | Стиль | Размер |
 |---|---|---|
-| Supporting text — One line | `Base/Body 1` | Inter 16/24 Regular |
-| Supporting text — Two lines / longer action | `Base/Body 2` | Inter 14/20 Regular |
+| Supporting text (все конфигурации) | `Base/Body 2` | Inter 14/20 Regular |
 | Action label | `Base/Body 2 Medium` | Inter 14/20 Medium |
 
-> **`# of lines` — НЕ параметр API, а внутреннее состояние компонента (для разработки, 2026-08-31).** Число строк определяется рантаймом (длина текста × ширина экрана), не флагом вызывающей стороны. Переключение `Base/Body 1` → `Base/Body 2` при переходе на две строки — **автоматическое, внутри компонента** по факту переноса (1 строка → Body 1 16/24; ≥2 строки → Body 2 14/20). Вызывающая сторона задаёт только `Configuration` (Text only / Text & action / Text & longer action) и `Show close affordance`; высоту и тип supporting-текста считает сам компонент. В Code Connect маппить `Configuration` + `Show close`; `# of lines` не маппить. *(Если авто-переключение типа по измеренным строкам окажется дорого в Compose — допустима унификация на `Base/Body 2` для всех; это осознанное упрощение, согласовано дизайном.)*
+> **Supporting text — единый стиль `Base/Body 2` (14/20) для всех конфигураций (правило с 2026-12-06).** Тип текста НЕ меняется по числу строк — одна строка, две строки, longer action используют один `Base/Body 2`. Меняется только высота контейнера (one line 48 / two lines 68 / longer action 112). Это соответствует **Material 3** (у снекбара M3 текст = Body Medium 14/20 для любого числа строк; адаптивного переключения типа по строкам у M3 нет).
+>
+> **`# of lines` — НЕ параметр API, а внутреннее состояние компонента (для разработки, 2026-08-31).** Число строк определяется рантаймом (длина текста × ширина экрана), не флагом вызывающей стороны. Вызывающая сторона задаёт только `Configuration` (Text only / Text & action / Text & longer action) и `Show close affordance`; высоту считает сам компонент, тип текста единый. В Code Connect маппить `Configuration` + `Show close`; `# of lines` не маппить.
+>
+> ⚠️ **Прежний адаптив (one-line `Base/Body 1` 16/24 → two-line `Base/Body 2`) отменён** — он давал скачок высоты при рантайм-пересчёте строк и пустоты от разницы высот шрифтов, а также был отступлением от M3 (см. §История, сверка с разработкой 2026-12-06).
 
 ---
 
@@ -168,7 +171,7 @@ Snackbar использует **`Elevation/Floating`** — единый shadow-�
 | Категория | Покрытие |
 |---|---|
 | 🎨 Color (fills) | **100%** |
-| 🔤 Typography | **100%** (`Base/Body 1` one-line, `Base/Body 2` two-line/longer-action, `Base/Body 2 Medium` action) |
+| 🔤 Typography | **100%** (`Base/Body 2` supporting-text — все конфигурации; `Base/Body 2 Medium` action) |
 | 🌑 Elevation | **100%** (`Elevation/Floating`) |
 | 🔲 Spacing / Radius | **100%** (`spacing/*`, `radius/1`, `control-height/*`, `size/sm`, `size/xl`) |
 | **Overall** | **100%** |
@@ -187,6 +190,8 @@ Snackbar использует **`Elevation/Floating`** — единый shadow-�
 ---
 
 ## 12. История миграций
+
+**2026-12-06 — supporting-text: отменён адаптив по строкам, единый `Base/Body 2` (вопрос разработки + сверка с M3).** Разработка указала на проблемы адаптива (one-line `Base/Body 1` 16/24 → two-line `Base/Body 2` 14/20): скачок высоты снекбара при рантайм-пересчёте числа строк и пустоты от разницы высот шрифтов. Сверка с **Material 3**: у M3-снекбара текст = **Body Medium 14/20 для любого числа строк**, адаптивного переключения типа нет — то есть наш one-line `Base/Body 1` (16/24) был **отступлением от M3**, закодированным на аудите 2026-05-12 («Figma верна») без сверки с первоисточником. **Новый канон: supporting-text = `Base/Body 2` (14/20) для всех конфигураций** (one line / two lines / longer action); `# of lines` влияет только на высоту контейнера. Это возврат к M3. §3 / §Типографика / §L98. Требует: правка Figma-мастера (`Snackbar` `4326:440`, one-line варианты: supporting-text `Base/Body 1` → `Base/Body 2`) + ручной re-publish UI-Kit + Android/iOS убирают авто-переключение.
 
 **2026-06-14 — QA-reconciliation: 5 drift-вопросов Android (LAA-3773), снято по Figma-инспекции.**
 
