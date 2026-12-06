@@ -2,7 +2,7 @@
 
 Молекула для коротких системных сообщений: «Сохранено», «Связь восстановлена», «Ошибка сети». Появляется временно поверх UI, может содержать кнопку действия и/или иконку закрытия.
 
-**Figma:** страница **🟢 Snackbar**, COMPONENT_SET `Snackbar` (`4326:440`), 10 вариантов.
+**Figma:** страница **🟢 Snackbar**, COMPONENT_SET `Snackbar` (`4326:440`), 6 вариантов.
 
 **Категория:** Molecule.
 
@@ -21,10 +21,11 @@ Snackbar — temporary surface для feedback'а пользователю по�
 | Свойство | Значения | Описание |
 |---|---|---|
 | **Configuration** | `Text only` / `Text & action` / `Text & longer action` | Состав плашки |
-| **# of lines** | `One line` / `Two lines` | Высота сообщения |
 | **Show close affordance** | `False` / `True` | Иконка-крестик справа |
 
-Итого **10 вариантов** (не все комбинации валидны: `Text & longer action` существует только для `Two lines` — длинный текст вертикально сочетается только с action на новой строке).
+Итого **6 вариантов** (3 Configuration × 2 close).
+
+> **Оси «# of lines» больше нет (решение 2026-12-06).** Одна vs две строки — это не вариант, а **длина текста**: плашка хагает контент (`min-height 48`, растёт при переносе). Раньше ось `One line / Two lines` существовала только чтобы выбрать фикс-высоту 48 vs 68 — при хаге она избыточна (single-line и two-line одного Configuration — один вариант с разным текстом). Было 10 вариантов → стало 6. Это соответствует Material 3 (там нет отдельного two-line варианта — высота считается по контенту).
 
 ### Configuration — раскладка
 
@@ -39,8 +40,8 @@ Snackbar — temporary surface для feedback'а пользователю по�
 ## 3. Структура слоёв
 
 ```
-Snackbar (COMPONENT) — pill-плашка, fixed width 344, padding варьируется
-├── Supporting text (TEXT) — Base/Body 2 (14/20) для всех (one line / two lines / longer action)
+Snackbar (COMPONENT) — pill-плашка, fixed width 344, min-height 48, высота хагает контент
+├── Supporting text (TEXT) — Base/Body 2 (14/20), textAutoResize=HEIGHT (растёт при переносе)
 ├── Action button (INSTANCE: Button sm Ghost Inverted) — опц., 4-line иконка/текст
 └── Close affordance (INSTANCE: ButtonIcon Ghost Inverted, container 48×48, icon 24×24) — опц., при Show close affordance=True;
     в «Text & longer action» — в нижней action-строке справа от action button
@@ -65,11 +66,18 @@ Snackbar (COMPONENT) — pill-плашка, fixed width 344, padding варьи�
 | Параметр | Значение | Токен |
 |---|---|---|
 | Container width | 344 px | hardcoded (демонстрационное) |
-| Container **min-height** (`One line`) | 48 | `control-height/md` |
-| Container **min-height** (`Two lines`) | 68 / 112 (longer action) | hardcoded |
+| Container **min-height** (все варианты) | 48 | `control-height/md` |
+| Padding vertical — `Text only` / `Text & action` | 4 | `spacing/1` |
+| Padding vertical — `Text & longer action` (сверху/снизу) | 12 | `spacing/3` |
 
-> **Высота = хаг под контент + min-height (канон, выверено в Figma 2026-12-06).** Значения выше — это **минимальная** высота, а не фиксированная. Плашка **растёт вместе с текстом**: supporting-text `textAutoResize = HEIGHT` (ширина `FILL`, перенос по строкам), контейнер хагает высоту и не опускается ниже min-height. Поэтому длинный текст (3+ строки) увеличивает плашку, а не обрезается. ⚠️ Ранее компонент был собран с **жёсткой** высотой (`primaryAxisSizingMode/counterAxisSizingMode = FIXED`, text `autoResize = NONE`) — бокс не рос под контент (вопрос разработки). Исправлено по всем 10 вариантам, см. §История.
-| Padding vertical | 12 | `spacing/3` |
+> **Высота = хаг под контент + единый min-height 48 (канон, выверено в Figma 2026-12-06).** Высота **считается по контенту**, а не задаётся фиксом:
+> - `min-height = 48` (= `control-height/md`, тап-таргет) на всех вариантах — это нижний предел;
+> - supporting-text `textAutoResize = HEIGHT`, ширина `FILL` → при переносе на 2+ строки плашка **растёт**;
+> - **контролы не раздувают высоту:** Action button и Close affordance — `layoutSizingVertical = FILL` (в `Text only` / `Text & action`), поэтому single-line с кнопкой/крестиком — ровно **48**, а не 48 + высота контрола. Контрол центрируется по вертикали.
+>
+> Итог: single-line (Text only / Text & action, с action/close или без) = **48**; при длинном тексте плашка тянется вниз. `Text & longer action` — вертикальный стек (текст сверху, action-строка снизу-справа), высота = текст + gap 12 + action-строка + 12 снизу.
+>
+> ⚠️ Ранее компонент был собран с **жёсткой** высотой (`sizing = FIXED`, text `autoResize = NONE`, фикс 48/68/112) — бокс не рос под контент, а короткий текст в «two-line» варианте давал пустоты. Исправлено, ось `# of lines` убрана. См. §История.
 | Padding left | 16 | `spacing/4` |
 | Padding right | 16 (text-only без action/close); 0 при наличии action button или close affordance — trailing-компонент сам задаёт правый край | `spacing/4` / — |
 | Gap text↔action (horizontal, Text & action) | 4 | `spacing/1` |
@@ -98,7 +106,7 @@ Snackbar (COMPONENT) — pill-плашка, fixed width 344, padding варьи�
 
 > **Supporting text — единый стиль `Base/Body 2` (14/20) для всех конфигураций (правило с 2026-12-06).** Тип текста НЕ меняется по числу строк — одна строка, две строки, longer action используют один `Base/Body 2`. Меняется только высота контейнера (one line 48 / two lines 68 / longer action 112). Это соответствует **Material 3** (у снекбара M3 текст = Body Medium 14/20 для любого числа строк; адаптивного переключения типа по строкам у M3 нет).
 >
-> **`# of lines` — НЕ параметр API, а внутреннее состояние компонента (для разработки, 2026-08-31).** Число строк определяется рантаймом (длина текста × ширина экрана), не флагом вызывающей стороны. Вызывающая сторона задаёт только `Configuration` (Text only / Text & action / Text & longer action) и `Show close affordance`; высоту считает сам компонент, тип текста единый. В Code Connect маппить `Configuration` + `Show close`; `# of lines` не маппить.
+> **Число строк — не параметр и не вариант (решение 2026-12-06).** Оси `# of lines` в компоненте больше нет. Высота считается по контенту (хаг + min-height 48), число строк — следствие длины текста и ширины экрана. Вызывающая сторона задаёт только `Configuration` (Text only / Text & action / Text & longer action) и `Show close affordance`. В Code Connect маппить `Configuration` + `Show close`.
 >
 > ⚠️ **Прежний адаптив (one-line `Base/Body 1` 16/24 → two-line `Base/Body 2`) отменён** — он давал скачок высоты при рантайм-пересчёте строк и пустоты от разницы высот шрифтов, а также был отступлением от M3 (см. §История, сверка с разработкой 2026-12-06).
 
@@ -192,6 +200,8 @@ Snackbar использует **`Elevation/Floating`** — единый shadow-�
 ---
 
 ## 12. История миграций
+
+**2026-12-06 — убрана ось `# of lines`, модель приведена к Material 3 (10 → 6 вариантов).** После включения хага выяснилось, что `One line` / `Two lines` — не варианты, а длина текста (бокс растёт сам). Ось избыточна. Удалены 4 one-line варианта (дубли two-line под хагом), 6 оставшихся переименованы (оси `Configuration` × `Show close affordance`). Единый `min-height = 48` на всех. Чтобы single-line с action/close был ровно 48 (как в M3-референсе), а не 48 + высота контрола: vertical padding `Text only`/`Text & action` снижен 12→**4** (`spacing/1`), Action button и Close affordance → `layoutSizingVertical = FILL` (центрируются, не раздувают высоту). `Text & longer action` — вертикальный стек, текст сверху (pT 12), action-строка снизу-справа (pB 12), gap 12. Выверено: single-line = 48; длинный текст растит плашку (48→148 с action), минимумы держатся. Соответствует присланному M3-референсу (single-line 48 ±action; longer-action выше). Требует ручного re-publish UI-Kit + Android/iOS: `# of lines` из API/Code Connect убрать, высоту считать по контенту.
 
 **2026-12-06 — высота: хаг под контент + min-height вместо жёсткой фикс-высоты (вопрос разработки).** Разработка: «бокс не делается больше под контент». Инспекция Figma-мастера `Snackbar` `4326:440`: все 10 вариантов собраны с жёсткой высотой (корень `primary/counterAxisSizingMode = FIXED`, supporting-text `textAutoResize = NONE`, высота прибита к 48/68/112) — бокс не рос при длинном тексте, контент обрезался. Это дрейф от спеки (спека всегда говорила `min-h` = **минимальная**). Фикс по всем 10 вариантам: supporting-text `textAutoResize = HEIGHT` (ширина `FILL`); контейнеры хагают высоту (VERTICAL-корни `primaryAxisSizingMode = AUTO`; HORIZONTAL-корни `counterAxisSizingMode = AUTO`; content-фреймы longer-action хагают); на корни выставлен `minHeight` = 48 / 68 / 112 по варианту. Проверено ростом: длинный текст даёт 48→104 / 68→160 / 112→152, минимумы держатся. Типографика не затрагивалась. Требует ручного re-publish UI-Kit + Android/iOS: высоты трактовать как min-height, высоту контейнера считать по контенту.
 
