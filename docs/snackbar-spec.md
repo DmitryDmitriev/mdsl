@@ -82,8 +82,10 @@ Snackbar (COMPONENT) — pill-плашка, fixed width 344, min-height 48, вы
 | Padding right | 16 (text-only без action/close); 0 при наличии action button или close affordance — trailing-компонент сам задаёт правый край | `spacing/4` / — |
 | Gap text↔action (horizontal, Text & action) | 4 | `spacing/1` |
 | Gap content-row↔action-row (vertical, Text & longer action) | 12 | `spacing/3` |
-| Action button | sm (40 px) | `control-height/sm` (через инстанс) |
-| Close container (touch target) | 48 × 48 | `size/xl` |
+| Action button — визуал | sm (40 px); в `Text only` / `Text & action` центрируется в 48-плашке (`FILL`) | `control-height/sm` (через инстанс) |
+| Action button — **touch target** | **48** по высоте (добирает 4px padding сверху/снизу; плашка остаётся 48) | `control-height/md` |
+| Close container — визуальный state-layer | **48×40** в `Text only` / `Text & action` (`FILL` + padding 4, центр); **48×48** в `Text & longer action` | — |
+| Close — **touch target** | **48×48** всегда: в single-line зона добирает высоту за счёт 4px padding, плашка остаётся 48 | `size/xl` |
 | Close icon (внутри) | 24 × 24 | `size/sm` (через ButtonIcon-инстанс) |
 | Close state-layer padding | 8 | `spacing/2` |
 | Radius плашки | 4 | `radius/1` |
@@ -104,7 +106,7 @@ Snackbar (COMPONENT) — pill-плашка, fixed width 344, min-height 48, вы
 | Supporting text (все конфигурации) | `Base/Body 2` | Inter 14/20 Regular |
 | Action label | `Base/Body 2 Medium` | Inter 14/20 Medium |
 
-> **Supporting text — единый стиль `Base/Body 2` (14/20) для всех конфигураций (правило с 2026-12-06).** Тип текста НЕ меняется по числу строк — одна строка, две строки, longer action используют один `Base/Body 2`. Меняется только высота контейнера (one line 48 / two lines 68 / longer action 112). Это соответствует **Material 3** (у снекбара M3 текст = Body Medium 14/20 для любого числа строк; адаптивного переключения типа по строкам у M3 нет).
+> **Supporting text — единый стиль `Base/Body 2` (14/20) для всех конфигураций (правило с 2026-12-06).** Тип текста НЕ меняется по числу строк — одна строка, две строки, longer action используют один `Base/Body 2`. Меняется только высота контейнера (хаг по контенту: single-line 48, две строки растут по тексту, longer action 100/104). Это соответствует **Material 3** (у снекбара M3 текст = Body Medium 14/20 для любого числа строк; адаптивного переключения типа по строкам у M3 нет).
 >
 > **Число строк — не параметр и не вариант (решение 2026-12-06).** Оси `# of lines` в компоненте больше нет. Высота считается по контенту (хаг + min-height 48), число строк — следствие длины текста и ширины экрана. Вызывающая сторона задаёт только `Configuration` (Text only / Text & action / Text & longer action) и `Show close affordance`. В Code Connect маппить `Configuration` + `Show close`.
 >
@@ -153,7 +155,7 @@ Snackbar использует **`Elevation/Floating`** — единый shadow-�
 - **aria-live:** `polite` (status) / `assertive` (alert).
 - **Auto-dismiss:** при `prefers-reduced-motion: reduce` — anim упрощается до fade; auto-dismiss таймер удлиняется в 1.5×.
 - **Action label:** имя действия описывает результат, не процесс: «Отменить», «Открыть», не «Нажмите чтобы отменить».
-- **Close icon:** `aria-label="Закрыть"`, touch target 48×48 (icon 24×24 + state-layer padding 8dp); соответствует Material touch target.
+- **Close icon / Action button:** `aria-label="Закрыть"` для крестика. **touch target 48×48 — это тап-зона, не визуальный бокс.** В `Text only` / `Text & action` визуальный state-layer контрола = 48×40 (padding 4 + `FILL`), но тап-зона добирает до 48×48 за счёт 4px padding сверху/снизу (hit-slop внутри плашки; плашка остаётся 48). В `Text & longer action` визуал уже 48×48. Иконка 24×24 + state-layer padding 8dp. Соответствует Material touch target.
 - **Контраст:** `Text&Icon/Inverted W-B` (#FFFFFF) на `Background/Inverted Primary` (Zinc/900) = ≥ 17:1 (Light), WCAG AAA.
 
 ---
@@ -200,6 +202,8 @@ Snackbar использует **`Elevation/Floating`** — единый shadow-�
 ---
 
 ## 12. История миграций
+
+**2026-12-08 — вопросы разработки LAA-4767 (высоты + тап-зоны), спека уточнена.** (1) Устаревшая строка в §Типографика «one line 48 / two lines 68 / longer action 112» заменена на модель после схлопывания оси: single-line 48, две строки растут по контенту, longer action 100/104 (разработка верно заметила, что 68/112 — легаси до 10→6). (2) Разведены **визуальный бокс vs touch target** крестика и action-кнопки: после перехода контролов на `FILL` + padding 4 визуальный state-layer в `Text only`/`Text & action` = 48×40, а **тап-зона = 48×48** (добирает 4px padding сверху/снизу, плашка остаётся 48); в `Text & longer action` визуал уже 48×48. То же для Action button sm. §Размеры / §Доступность. Код/Figma не меняются — hit-slop реализуется на платформе; Figma-визуал 40 корректен.
 
 **2026-12-06 — убрана ось `# of lines`, модель приведена к Material 3 (10 → 6 вариантов).** После включения хага выяснилось, что `One line` / `Two lines` — не варианты, а длина текста (бокс растёт сам). Ось избыточна. Удалены 4 one-line варианта (дубли two-line под хагом), 6 оставшихся переименованы (оси `Configuration` × `Show close affordance`). Единый `min-height = 48` на всех. Чтобы single-line с action/close был ровно 48 (как в M3-референсе), а не 48 + высота контрола: vertical padding `Text only`/`Text & action` снижен 12→**4** (`spacing/1`), Action button и Close affordance → `layoutSizingVertical = FILL` (центрируются, не раздувают высоту). `Text & longer action` — вертикальный стек, текст сверху (pT 12), action-строка снизу-справа (pB 12), gap 12. Выверено: single-line = 48; длинный текст растит плашку (48→148 с action), минимумы держатся. Соответствует присланному M3-референсу (single-line 48 ±action; longer-action выше). Требует ручного re-publish UI-Kit + Android/iOS: `# of lines` из API/Code Connect убрать, высоту считать по контенту.
 
