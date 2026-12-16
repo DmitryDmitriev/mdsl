@@ -69,10 +69,10 @@ ImageCard (h по Size, FILL width, radius 12, clip)
 | Фон Error | `Background/Tinted Negative` |
 | Иконка и текст состояния | `Text&Icon/Primary` |
 | Индикатор загрузки | `Text&Icon/Primary` (системный activity indicator, medium) |
-| Action: круг | `Background/Overlay` |
+| Action: круг | `Background/Overlay` (пока; перевод на `Background/on Photo applied` отдельной задачей) |
 | Action: иконка | `Text&Icon/White Applied` |
 
-Оверлей действий — по [composition-rules](./composition-rules.md) §11 (скрим `Background/Overlay` + белый глиф).
+Кнопки действий — по [composition-rules](./composition-rules.md) §11: свой тёмный фон + белый глиф.
 
 ---
 
@@ -110,7 +110,7 @@ MDSLImageCardView(configuration: .init(
 ## Связанные документы
 
 - [image-spec.md](./image-spec.md) — атом Image (основа карточки)
-- [composition-rules.md](./composition-rules.md) §11 — оверлей действий (скрим + белый глиф)
+- [composition-rules.md](./composition-rules.md) §11 — кнопки действий на фото (тёмный фон + белый глиф)
 - [DESIGN-TOKENS.md](./DESIGN-TOKENS.md) · [COLOR-PALETTE.md](./COLOR-PALETTE.md)
 
 ---

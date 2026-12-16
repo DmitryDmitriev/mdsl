@@ -138,19 +138,21 @@
 
 **Outline-Negative в системе не делаем** — на мобиле тонкая красная обводка читается хуже, чем tinted-фон Soft Negative. Если нужен «не filled, но заметный» — используем Soft Negative.
 
-#### Overlay-вариант (только ButtonIcon, поверх медиа)
+#### Вариант on Photo (только ButtonIcon, поверх медиа)
 
-`Type=Overlay` — контрол, размещаемый **поверх произвольного фото/видео** (delete/edit в фото-галерее постинга, ♡ favorite на карточке объявления, close/⋯ в Stories, тулбар lightbox, камера на cover/avatar). Обычные fill'ы (`Background/Primary` и т.п.) **не гарантируют контраст** с непредсказуемым по яркости медиа-контентом — Overlay решает это скримом.
+> До 2026-12-16 вариант назывался `Type=Overlay`. Компонент тот же, изменились имя и цвет фона.
+
+`Type=on Photo` — контрол, размещаемый **поверх произвольного фото/видео** (delete/edit в фото-галерее постинга, ♡ favorite на карточке объявления, close/⋯ в Stories, тулбар lightbox, камера на cover/avatar). Обычные fill'ы (`Background/Primary` и т.п.) **не гарантируют контраст** с непредсказуемым по яркости медиа-контентом, поэтому у кнопки свой тёмный фон, одинаковый в обеих темах.
 
 | Вариант | Fill | Border | Icon | Disabled |
 |---------|------|--------|------|----------|
-| **Overlay** | `Background/Overlay` (скрим: alpha Black/40 Light, alpha Black/30 Dark) | — | `Text&Icon/White applied` (White/Main в **обеих** темах, theme-invariant) | **не делаем** |
+| **on Photo** | `Background/on Photo applied` (alpha Black/40, 60 % чёрного в обеих темах) | — | `Text&Icon/White applied` (White/Main в **обеих** темах, theme-invariant) | **не делаем** |
 
-- **Почему отдельный `Type`, а не fill-override:** контраст-гарантия — это связка «скрим + theme-invariant белая иконка», а не один цвет. Зашита в вариант, чтобы продукт не собирал её вручную (иначе — silent неправильные fill'ы, как было обнаружено в PB-1581).
-- **Почему нет Disabled:** disabled-фон `Background/Disabled` (Zinc/150) над фото невидим; overlay-контролы — всегда активные триггеры. Зеркалит логику «destructive icon-only не делаем».
+- **Почему отдельный `Type`, а не fill-override:** контраст-гарантия — это связка «фон, не зависящий от темы, + белая иконка», а не один цвет. Зашита в вариант, чтобы продукт не собирал её вручную (иначе — silent неправильные fill'ы, как было обнаружено в PB-1581).
+- **Почему нет Disabled:** disabled-фон `Background/Disabled` (Zinc/150) над фото невидим; контролы на фото — всегда активные триггеры. Зеркалит логику «destructive icon-only не делаем».
 - **`Text&Icon/White applied` ≠ `Inverted W-B`:** White applied белый в обеих темах (медиа не знает о теме), Inverted W-B флипается на тёмный в Dark. Для контента поверх фото — только White applied.
-- **`Background/on Photo` НЕ использовать** для overlay-контролов: в Dark-теме = alpha White/50 (белый скрим), на нём белая иконка пропадает. `on Photo` — это photo-tint, а не control-scrim. См. COLOR-PALETTE.md §2.1.
-- **Ограничение скрима:** полупрозрачный Black/40 не даёт WCAG-гарантии над чисто-белым участком фото — врождённое свойство любого scrim-подхода (так же в iOS/Material). При проблеме на ярких фото — escape hatch — theme-invariant фикс-токен.
+- **`Background/on Photo` без `applied` НЕ использовать:** в Dark это alpha White/50, белая иконка на нём пропадает. См. COLOR-PALETTE.md §2.1.
+- **Контраст:** 60 % чёрного даже над чисто-белым участком фото дают белой иконке около 5.2:1 (порог для иконок 3:1).
 - **Иконка** в библиотеке демо-плейсхолдер (`ic_arrow_back`/`ic_more`) — на продукте свапается через Instance Swap под кейс (close/delete/edit/favorite).
 
 **Размеры, отступы, типографика, обводка** — те же, что у нейтральных вариантов соответствующего типа: Negative ≡ Primary, Soft Negative ≡ Secondary, Ghost Negative ≡ Ghost.
@@ -349,9 +351,9 @@ Subtitle — **не альтернатива длинному названию �
    - **Ghost Negative** — Form: только `Square`. Rounded не делаем (ghost-фон без обводки + rounded-форма теряют визуальный контур, на фоне списка превращаются в неотличимый «красный текст»).
 3. **Icon — нейтральные:** Icon Primary, Secondary, Outline, Ghost (Default + Disabled). Form: `Square` | `Rounded`. Итого 4 × 4 × 2 × 2 = **64 варианта**.
 4. **Icon — destructive: не делаем.** В UI деструктивные действия без текстовой подписи опасны (пользователь не понимает, что произойдёт). Если в продуктовом экране нужен destructive icon-only — это локальный override через Swap Instance на `Ghost` + ручная подмена цвета на `Text&Icon/Negative`, не системный паттерн.
-5. **Icon — Overlay (поверх медиа):** Icon Overlay — контрол поверх произвольного фото/видео. **Только `Disabled=No`** (см. §«Цвета — Overlay»). Form: `Square` | `Rounded`, Size: 32 / 40 / 48 / 56. Итого 4 × 2 = **8 вариантов**.
+5. **Icon — on Photo (поверх медиа):** Icon on Photo — контрол поверх произвольного фото/видео. **Только `Disabled=No`** (см. §«Вариант on Photo»). Form: `Square` | `Rounded`, Size: 32 / 40 / 48 / 56. Итого 4 × 2 = **8 вариантов**.
 
-Всего в COMPONENT_SET `ButtonIcon` — **72 варианта** (64 нейтральных + 8 Overlay).
+Всего в COMPONENT_SET `ButtonIcon` — **72 варианта** (64 нейтральных + 8 on Photo).
 
 Иконки для демо: lg/md — Phone; sm — Primary/Secondary: Phone, Outline/Ghost: Menu; xs — Menu. Для Negative-вариантов в text-Button — Trash / Delete.
 
@@ -431,6 +433,8 @@ Button → ✅ обновлён, требуется Publish library из UI-Kit-
 - **§«Варианты» п.2 fix:** Ghost Negative — Form `только Square` (не `Square | Rounded`). Зафиксировано: rounded-form у ghost-фона без обводки на списке превращается в неотличимый красный текст. Поэтому в Figma и не делаем — спека приведена в соответствие с реальностью.
 
 Button audit coverage → 100% по этим 6 variants. ✅
+
+**2026-12-16 — ButtonIcon `Type=Overlay` → `Type=on Photo`.** Фон переведён с `Background/Overlay` на held-токен `Background/on Photo applied` (60 % чёрного в обеих темах; раньше в Dark было 70 %). Оверлеем называем только затемнение под модальным окном. Число вариантов прежнее, 72. Запись ниже использует старое имя.
 
 **2026-06-29 — ButtonIcon `Type=Overlay` (контролы поверх медиа). DS-gap из PB-1581.**
 

@@ -63,9 +63,9 @@ Image (COMPONENT_SET) ← HORIZONTAL auto-layout (раскладка вариа�
 |---|---|
 | Состояние **загрузки** (shimmer) | `Skeleton` (`Skeleton / Listing Card` и атомы) — не дублируем |
 | **Нет фото / ошибка** (плейсхолдер с иконкой) | Состояние компонента-потребителя (карточка/галерея), не Image |
-| **Favorite ♡, счётчик «1 · 8», тег VIDEO/360°** | `ButtonIcon Type=Overlay` / `Page Indicator / Numeric` / `Badge Type=Overlay` поверх — composition-rules §11. Формат счётчика — «n · m» (средняя точка U+00B7), канон в `page-indicator-spec.md` |
-| **Затемнение фото для читаемости** | `Background/onPhoto` (photo-tint) на потребителе — не scrim, не здесь |
-| Скрим под overlay-лейблами | связка Overlay-компонентов (§11) |
+| **Favorite ♡, счётчик «1 · 8», тег VIDEO/360°** | `ButtonIcon Type=on Photo` / `Page Indicator / Numeric` / `Badge Type=on Photo` поверх — composition-rules §11. Формат счётчика — «n · m» (средняя точка U+00B7), канон в `page-indicator-spec.md` |
+| **Затемнение фото для читаемости** | скрим-градиент на потребителе, [COLOR-PALETTE](./COLOR-PALETTE.md) §2.12 |
+| Фон под лейблами и кнопками на фото | компоненты `Type=on Photo` (§11) |
 
 Решение зафиксировано с дизайнером 2026-06-29: «только фото, никаких состояний». Это держит атом переиспользуемым и не плодит дубли Skeleton/Overlay.
 
@@ -76,7 +76,7 @@ Image (COMPONENT_SET) ← HORIZONTAL auto-layout (раскладка вариа�
 - **Грид листинга / категории** — `1:1` или `4:3`.
 - **Wide-карточка листинга** (строка) — `16:9` или `3:2` (ср. Skeleton Listing Card Wide 343×200).
 - **Галерея / hero объявления** — `4:3` / `3:2`, портретные объявления — `3:4`.
-- Overlay-контролы и лейблы кладутся **поверх** инстанса Image отдельными `Type=Overlay` компонентами (§11), не встраиваются.
+- Контролы и лейблы на фото кладутся **поверх** инстанса Image отдельными `Type=on Photo` компонентами (§11), не встраиваются.
 
 ---
 
@@ -84,5 +84,5 @@ Image (COMPONENT_SET) ← HORIZONTAL auto-layout (раскладка вариа�
 
 - [DESIGN-TOKENS.md](./DESIGN-TOKENS.md) — radius-шкала, `radius/surface`.
 - [skeleton-spec.md](./skeleton-spec.md) — загрузочное состояние медиа (Listing Card).
-- [composition-rules.md](./composition-rules.md) §11 — элементы поверх медиа (Type=Overlay).
+- [composition-rules.md](./composition-rules.md) §11 — элементы поверх медиа (Type=on Photo).
 - Пул placeholder-фото: `_Claude_/image-pool/` (источник дефолтного контента, internal only).

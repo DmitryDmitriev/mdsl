@@ -238,20 +238,30 @@ Subtitle «Выбрано: 3»
 
 ---
 
-## 11. Элементы поверх медиа — `Type=Overlay`
+## 11. Элементы поверх медиа — `Type=on Photo`
 
-**Правило:** любой элемент, размещаемый **поверх произвольного фото/видео**, использует overlay-вариант с контраст-гарантией, а не обычные fill'ы:
+**Правило:** бейдж или кнопка **поверх произвольного фото/видео** имеет **свой фон, не зависящий от темы**. Обычно он тёмный полупрозрачный (`Background/on Photo applied`) с белым контентом `Text&Icon/White applied`. У бейджа со статусом фон может быть сплошным цветным (`Fill=Contrast`).
+
+**Текст прямо на фото** (цена, заголовок, имя продавца) своего фона не имеет: под него кладём скрим, см. [COLOR-PALETTE](./COLOR-PALETTE.md) §2.12.
 
 | Элемент поверх медиа | Компонент |
 |---|---|
-| **Интерактивный контрол** (delete/edit в фото-галерее, ♡ favorite на карточке, close/⋯ в Stories, тулбар lightbox, камера на cover/avatar) | `ButtonIcon` `Type=Overlay` |
-| **Информационный лейбл** («Main photo», счётчик «1/8», теги «VIDEO»/«360°», длительность видео) | `Badge` `Type=Overlay` |
+| **Интерактивный контрол** (delete/edit в фото-галерее, ♡ favorite на карточке, close/⋯ в Stories, тулбар lightbox, камера на cover/avatar) | `ButtonIcon` `Type=on Photo` |
+| **Информационный лейбл** («Main photo», теги «VIDEO»/«360°», длительность видео) | `Badge` `Type=on Photo` |
+| **Счётчик кадров** («1 · 8») | `Page Indicator / Numeric`, [page-indicator-spec](./page-indicator-spec.md) |
+| **Цветной статус** («Популярное», «Новое») | `Badge` `Fill=Contrast` (`Raspberry`, `Steel`; семантические типы кроме `Neutral` тоже допустимы), [badge-spec](./badge-spec.md) §7.2 |
 
-**Почему:** обычные fill'ы (`Background/Primary`, статусные `Background/Tinted/*`, Outline) рассчитаны на известный фон и **не гарантируют контраст** с непредсказуемым по яркости медиа. Overlay даёт связку «скрим `Background/Overlay` + theme-invariant белый `Text&Icon/White applied`».
+**Почему:** обычные fill'ы (`Background/Primary`, статусные `Background/Tinted/*`, Outline) рассчитаны на известный фон и **не гарантируют контраст** с непредсказуемым по яркости медиа. Собственный фон, не зависящий от темы, его держит.
 
-- **НЕ** собирать overlay-элемент вручную (fill-override на Primary/Ghost/Neutral) — это silent неправильный fill (DS-gap PB-1581).
-- **НЕ** использовать `Background/on Photo` как скрим — в Dark он белый (alpha White/50), белый контент пропадает. `on Photo` — photo-tint, не overlay-scrim.
-- Расхождение «overlay-элемент собран не через Type=Overlay» записывать как regression. См. [button-spec.md](./button-spec.md) §«Overlay-вариант», [badge-spec.md](./badge-spec.md) §7.1.
+**Термины:** это цвет самого элемента, не оверлей (затемнение экрана под модальным окном) и не скрим (градиент на фото под текст). См. [COLOR-PALETTE](./COLOR-PALETTE.md) §2.1.
+
+**Оговорки по `Fill=Contrast`:** у `Warning` контент чёрный (`Text&Icon/Black applied`), потому что фон янтарный. `Neutral · Contrast` адаптивный, на фото его не ставим: берём `Type=on Photo`.
+
+**Пока не переведены:** `Page Indicator / Numeric`, круг действия в Image Card и play-кнопка в List Item Video остаются на `Background/Overlay`, перевод отдельной задачей. Regression это не считаем.
+
+- **НЕ** собирать такой элемент вручную (fill-override на Primary/Ghost/Neutral) — это silent неправильный fill (DS-gap PB-1581).
+- **НЕ** путать `Background/on Photo applied` с `Background/on Photo`: второй адаптивный, в Dark он белый (alpha White/50), белый контент на нём пропадает.
+- Расхождение «бейдж или кнопка на фото собраны не через `Type=on Photo` и не через цветной Badge» записывать как regression. См. [button-spec.md](./button-spec.md) §«Вариант on Photo», [badge-spec.md](./badge-spec.md) §7.1.
 
 ---
 
@@ -288,7 +298,7 @@ Subtitle «Выбрано: 3»
 - [ ] Цвета компонентов — DS-варианты, без override fill
 - [ ] Bottom CTA — через preset (Default / Spacious / Compact)
 - [ ] Screen edge — `screen/padding-horizontal` (16)
-- [ ] Элементы поверх фото/видео — `Type=Overlay` (ButtonIcon для контролов, Badge для лейблов), не Primary/Ghost/Neutral (§11)
+- [ ] Бейджи и кнопки поверх фото/видео — `Type=on Photo` (ButtonIcon для контролов, Badge для лейблов) или цветной Badge `Fill=Contrast` (кроме Neutral), не Primary/Ghost/Neutral (§11)
 - [ ] Экран с плавающим таб-баром — `Surface/Primary` тянется под бар, без полосы `Background/Secondary` между контентом и баром (§12)
 
 ---

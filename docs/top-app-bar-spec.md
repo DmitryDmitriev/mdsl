@@ -145,22 +145,22 @@ Leading + 4 root.itemSpacing). Соответствует Material "16dp after n
 
 ## Overlay / Transparent (бары поверх медиа)
 
-Для баров **поверх фото / карты** (просмотр фото объявления, карта) — прозрачный бар без фона и тени, с held-белым контентом и overlay-контролами. **Не «просто убрать фон»**: тёмные иконки на произвольном медиа проваливают контраст. Используется тот же overlay-паттерн, что у `ButtonIcon` / `Badge`.
+Для баров **поверх фото / карты** (просмотр фото объявления, карта) — прозрачный бар без фона и тени, с held-белым контентом и контролами `on Photo`. **Не «просто убрать фон»**: тёмные иконки на произвольном медиа проваливают контраст. Фон есть у каждой кнопки, как у `ButtonIcon Type=on Photo`.
 
 **Рецепт:**
 
-| Элемент | Overlay-значение |
+| Элемент | Значение |
 |---|---|
 | Bar background | нет (`fills: []`) |
 | Shadow | нет (`Elevation` игнорируется) |
 | Headline / Subtitle | `Text&Icon/White applied` (held-белый) |
-| Leading / Trailing контролы | `ButtonIcon Type=Overlay` (скрим `Background/Overlay` + белая иконка) |
+| Leading / Trailing контролы | `ButtonIcon Type=on Photo` (фон `Background/on Photo applied` + белая иконка) |
 
-Каждый контрол несёт **свой скрим-кружок** → контраст на любом медиа без полноэкранного затемнения. Held-белый (не адаптивный `Accent`) держит контраст в обеих темах.
+Каждый контрол несёт **свой тёмный фон** → контраст на любом медиа без полноэкранного затемнения. Held-белый (не адаптивный `Accent`) держит контраст в обеих темах.
 
 **Figma:** standalone-компонент **`Top App Bar / Overlay`** (`11239:525`) на стр. «Top App Bar v2» (рядом демо-подложка). Собран клоном варианта `Content=Title, Leading=Yes, Trailing=Yes`. Основной набор `6410:288` остаётся opaque (`Background/Primary`).
 
-**Код:** флаг `transparent` в `TopAppBarConfiguration` — убирает bg/shadow, переключает контент на `White applied`, контролы на `Overlay`. Overlay-сценарий из AC **LIOS-2538**.
+**Код:** флаг `transparent` в `TopAppBarConfiguration` — убирает bg/shadow, переключает контент на `White applied`, контролы на `on Photo`. Overlay-сценарий из AC **LIOS-2538**.
 
 > Полная матрица прозрачных вариантов (Search / Avatar / Elevation) намеренно не заводилась: overlay-бар живёт в узком контексте (Title + back + действия). Расширяется от кейса.
 

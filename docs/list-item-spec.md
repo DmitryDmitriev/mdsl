@@ -76,9 +76,9 @@ List Item (COMPONENT)
 |---|---|---|---|
 | **Icon** | **40 × 40** (иконка 24 в боксе, padding 8, центр) | — | 40-бокс, чтобы тайтлы выстраивались в одну колонку со строками Checkbox / Radio / Switch |
 | **Image** | 56 × 56 | 4 | **без full-frame скрима** (plain-фото — чистое); bool `selected` → маркер 20 pt: круг `Accent/Primary` + галка **`Text&Icon/Inverted W-B`** (не White applied — §checkbox-spec 4) |
-| **Video** | 114 × 64 | 4 | **без full-frame скрима**; play-кнопка по центру = круг **`Background/Overlay`** ⌀32 + треугольник **`Text&Icon/White applied`** (self-contained, §11) |
+| **Video** | 114 × 64 | 4 | **без full-frame скрима**; play-кнопка по центру = круг **`Background/Overlay`** ⌀32 (пока; перевод на `Background/on Photo applied` отдельной задачей) + треугольник **`Text&Icon/White applied`** (self-contained, §11) |
 
-> **Скрим на фото-слотах — по §11 [composition-rules](./composition-rules.md#11).** Full-frame скрим на тумбнейл **не кладём**: он нужен только под белым контентом, а `Background/on-photo` в Dark переворачивается в white 50 % (белый контент пропадает — `on-photo` это photo-tint, не scrim). Контраст обеспечивают **сами оверлей-элементы**: play-кнопка = `Background/Overlay` + `White applied`; selected-маркер = `Accent/Primary` + `Inverted W-B` (как галка Checkbox, т.к. `Accent/Primary` инвертируется по теме). Решение reconciliation LIOS-2525 §F1/F3 (2026-08-13).
+> **Скрим на фото-слотах — по §11 [composition-rules](./composition-rules.md#11).** Full-frame скрим на тумбнейл **не кладём**: он нужен только под белым контентом, а `Background/on-photo` в Dark переворачивается в white 50 % (белый контент пропадает — `on-photo` это photo-tint, не scrim). Контраст обеспечивают **сами элементы на фото**: play-кнопка = `Background/Overlay` (пока) + `White applied`; selected-маркер = `Accent/Primary` + `Inverted W-B` (как галка Checkbox, т.к. `Accent/Primary` инвертируется по теме). Решение reconciliation LIOS-2525 §F1/F3 (2026-08-13).
 | **Avatar** | 40 | round | фото / инициалы |
 | **Brand / Checkbox+Brand** | 40 (logo 32) | — | см. под-секции ниже |
 

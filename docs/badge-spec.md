@@ -2,7 +2,7 @@
 
 Бейдж — компактный индикатор статуса или категории. Использует только семантические токены дизайн-системы.
 
-Размеры **2xs / xs / sm / md / lg / xl**, формы **Pill / Rounded**, заливка **Filled / Outline / Contrast**. Семантика вариантов: **good**, **info**, **warning**, **negative**, **neutral** (см. §1), плюс **raspberry** и **steel** (только Contrast, social-proof, §7.2) и **overlay** (поверх медиа, §7.1). Типографика: **2xs / xs** — caption-sm (10/12); **sm / md** — caption-md (12/16); **lg / xl** — Body 2 Medium (14/20). Иконки: **2xs / xs** — 12 px; **sm / md** — 16 px; **lg / xl** — 24 px.
+Размеры **2xs / xs / sm / md / lg / xl**, формы **Pill / Rounded**, заливка **Filled / Outline / Contrast**. Семантика вариантов: **good**, **info**, **warning**, **negative**, **neutral** (см. §1), плюс **raspberry** и **steel** (только Contrast, social-proof, §7.2) и **on Photo** (поверх медиа, §7.1). Типографика: **2xs / xs** — caption-sm (10/12); **sm / md** — caption-md (12/16); **lg / xl** — Body 2 Medium (14/20). Иконки: **2xs / xs** — 12 px; **sm / md** — 16 px; **lg / xl** — 24 px.
 
 Контент: **[Icon?] [Text] [Counter?]** — иконка слева, опциональный каунтер справа.
 
@@ -226,32 +226,34 @@
 Компонент в Figma: [Badge](https://www.figma.com/design/PI2N65xbeJPTc5oWhOP7Bl/UI-Kit-Mobile?node-id=4523-14)
 
 ### Варианты (208 шт.)
-- **Type**: Good, Info, Warning, Negative, Neutral, **Raspberry**, **Steel** (оба — social-proof, см. §7.2), **Overlay** (для лейблов поверх медиа, см. §7.1)
-- **Size**: 2xs, xs, sm, md, lg, xl (Overlay — только 2xs / xs / sm / md)
-- **Shape**: Pill, Rounded (Overlay — только Pill)
-- **Fill**: Filled, Outline, **Contrast** (Overlay — только Filled-эквивалент; Contrast — 7 type × 6 size × 2 shape = 84 варианта, см. §2 «Fill=Contrast»; Raspberry и Steel — только Contrast)
+- **Type**: Good, Info, Warning, Negative, Neutral, **Raspberry**, **Steel** (оба — social-proof, см. §7.2), **on Photo** (для лейблов поверх медиа, см. §7.1)
+- **Size**: 2xs, xs, sm, md, lg, xl (on Photo — только 2xs / xs / sm / md)
+- **Shape**: Pill, Rounded (on Photo — только Pill)
+- **Fill**: Filled, Outline, **Contrast** (on Photo — только Filled-эквивалент; Contrast — 7 type × 6 size × 2 shape = 84 варианта, см. §2 «Fill=Contrast»; Raspberry и Steel — только Contrast)
 
-Раскладка: Filled 64 (вкл. Overlay ×4) + Outline 60 + Contrast 84 = **208**.
+Раскладка: Filled 64 (вкл. on Photo ×4) + Outline 60 + Contrast 84 = **208**.
 
-Bindings: см. §2 «Цвет» — Filled на `Background/Tinted/*`, Outline через stroke на `Outline/*` без заливки, Contrast на held `Background/{hue} applied` (Raspberry / Steel — `Decor/Raspberry` / `Decor/Steel`) + on-color (White/Black applied, Neutral — Accent/Primary + Inverted W-B). Текст и иконка Filled — всегда `Text&Icon/on Tinted/{Type}` (кроме Overlay — `Text&Icon/White applied`). Покрытие токенами 100% (color/text/spacing/radius/border).
+Bindings: см. §2 «Цвет» — Filled на `Background/Tinted/*`, Outline через stroke на `Outline/*` без заливки, Contrast на held `Background/{hue} applied` (Raspberry / Steel — `Decor/Raspberry` / `Decor/Steel`) + on-color (White/Black applied, Neutral — Accent/Primary + Inverted W-B). Текст и иконка Filled — всегда `Text&Icon/on Tinted/{Type}` (кроме on Photo — `Text&Icon/White applied`). Покрытие токенами 100% (color/text/spacing/radius/border).
 
-### 7.1. Type=Overlay — лейблы поверх медиа (4 варианта)
+### 7.1. Type=on Photo — лейблы поверх медиа (4 варианта)
 
-Бейдж, размещаемый **поверх произвольного фото/видео** — информационный лейбл, для которого статусные цвета неуместны, а контраст не гарантирован: «Main photo» / «Главное фото», счётчик фото «1/8», теги «VIDEO» / «360°», длительность видео.
+> До 2026-12-16 вариант назывался `Type=Overlay`. Компонент тот же, изменились имя и цвет фона.
+
+Бейдж, размещаемый **поверх произвольного фото/видео** — информационный лейбл, для которого статусные цвета неуместны, а контраст не гарантирован: «Main photo» / «Главное фото», теги «VIDEO» / «360°», длительность видео. Счётчик кадров «1 · 8» — это `Page Indicator / Numeric`.
 
 | Свойство | Значение |
 |---|---|
-| Fill (root) | `Background/Overlay` (скрим: alpha Black/40 Light, Black/30 Dark) |
+| Fill (root) | `Background/on Photo applied` (alpha Black/40, 60 % чёрного в обеих темах) |
 | Текст / иконка | `Text&Icon/White applied` (White/Main в обеих темах, theme-invariant) |
-| Border | нет (бортик Filled-бейджа снят — скрим самодостаточен) |
+| Border | нет (бортик Filled-бейджа снят — фон самодостаточен) |
 | Shape | Pill (капсула) |
 | Size | 2xs (16) / xs (20) / sm (24) / md (32) |
 | Icon / Label / Counter | те же boolean (§7), что у остальных Type |
 
-- **Почему это Badge, а не новый «Tag»:** overlay-лейбл — информационный индикатор (как `Neutral`: Beta / New / Draft), не категоризация и не интерактив. Отдельный Tag дублировал бы Badge и Chips.
-- **Почему отдельный Type, а не override на Neutral:** связка «скрим + theme-invariant белый» зашита в вариант, чтобы продукт не собирал её вручную (иначе — silent неправильный fill; DS-gap PB-1581).
+- **Почему это Badge, а не новый «Tag»:** лейбл на фото — информационный индикатор (как `Neutral`: Beta / New / Draft), не категоризация и не интерактив. Отдельный Tag дублировал бы Badge и Chips.
+- **Почему отдельный Type, а не override на Neutral:** связка «фон, не зависящий от темы, + белый» зашита в вариант, чтобы продукт не собирал её вручную (иначе — silent неправильный fill; DS-gap PB-1581).
 - **Заменяет прежний совет «на картинке → Outline»** (см. §«Когда Filled/Outline»): Outline (цветная обводка + цветной текст) над непредсказуемым фото контраст тоже не гарантирует.
-- Связка тождественна `ButtonIcon Type=Overlay` (контролы поверх медиа) — единый overlay-паттерн. См. composition-rules §11.
+- Связка тождественна `ButtonIcon Type=on Photo` (контролы поверх медиа). См. composition-rules §11.
 
 ### 7.2. Бейдж на тёмной held-поверхности (`Surface=On dark`)
 
@@ -261,20 +263,20 @@ Bindings: см. §2 «Цвет» — Filled на `Background/Tinted/*`, Outline 
 
 **Проблема.** Обычный бейдж собран на adaptive-парах: светлая подложка `Background/Tinted/*` и тёмный текст. В Light на тёмной поверхности он выглядит как вырезанная белая «дырка». В Dark адаптивная пара меняется, но фото и скрим под ней не меняются, поэтому контраст не гарантирован. Ручные перекраски (прозрачный фон + `Zinc/100`, светлая заливка + `Cyan/400`) расходятся от карточки к карточке.
 
-**Правило.** На held-тёмной поверхности бейдж тоже held: сплошная held-заливка и `Text&Icon/White applied`. Обводки нет, заливка сама отделяет бейдж от фона. Это та же пара, что у `Fill=Contrast` и `Type=Overlay`.
+**Правило.** На held-тёмной поверхности бейдж тоже held: сплошная held-заливка и `Text&Icon/White applied`. Обводки нет, заливка сама отделяет бейдж от фона. Это та же пара, что у `Fill=Contrast` и `Type=on Photo`.
 
 | Тип бейджа | Default (светлая поверхность) | On dark (held) | Контраст текста |
 |---|---|---|---|
 | Популярное (Most viewed) | Badge `Raspberry · Contrast` | Badge `Raspberry · Contrast`: `Decor/Raspberry` (#C51345) + `White applied` | 5.9:1 |
 | Новое (New ads) | Badge `Steel · Contrast` | Badge `Steel · Contrast`: `Decor/Steel` (#5E7798) + `White applied` | 4.6:1 |
-| Нейтральный (N views / просмотры) | Badge `Neutral · Filled` | Badge `Overlay`: `Background/Overlay` (Black 60–70%) + `White applied` (текст и иконка ic_eye) | ≥ 7:1 на скриме |
+| Нейтральный (N views / просмотры) | Badge `Neutral · Filled` | Badge `on Photo`: `Background/on Photo applied` (60 % чёрного) + `White applied` (текст и иконка ic_eye) | ≥ 5.2:1 даже на белом фото |
 | Семантические DS Badge (good / info / negative / warning) | `Fill=Filled` | `Fill=Contrast` (held `Background/{hue} applied`) | см. §2 Contrast |
 
 - **Полоса «просмотры» на XL-листинге** (`vas_status Type=Middle` под фото, на тёмной карточке) — заливка `Zinc/700` + `Text&Icon/White applied` (текст и иконка-глаз). Светлая прод-полоса `Background/Tinted/Neutral` на тёмной карточке выглядит «дырой» — решение дизайна 2026-10-20.
 - **Один hue на тип бейджа — на всех поверхностях.** Цвета взяты из прода (полоса `vas_status` на XL-листинге, Android v3.8): популярное — красный, новое — сине-серый. Полоса на большой карточке, пилюля в гриде и `On dark` используют один и тот же hue. Красный — `Decor/Raspberry` (Raspberry/600 вместо прод-#E10C41: ближайший шаг шкалы, на котором белый текст проходит AA), сине-серый — `Decor/Steel` (Steel/600). Текст и иконка — `White applied`, не `Inverted W-B`: тот в Dark чернеет. Контурных пилюль со светлой подложкой у social-proof нет (2026-12-10).
 - **Почему не Outline.** Цветная обводка и цветной текст тонкие. Над фото со скримом, который у верхнего края инфо-блока ещё полупрозрачен, контраст не гарантирован (см. §7.1).
 - **Почему не форс Dark-mode на слое.** Это анти-паттерн (COLOR-PALETTE §3.9): held-поверхность решается held-токенами, а не переключением режима.
-- **Размер, форма, шрифт** такие же, как у Default. Меняется только цвет. Ограничение: у `Overlay` есть только Pill и размеры 2xs–md.
+- **Размер, форма, шрифт** такие же, как у Default. Меняется только цвет. Ограничение: у `on Photo` есть только Pill и размеры 2xs–md.
 - **В коде:** вариант определяется **поверхностью**, а не темой: столбец On dark для XL / VIP+, Default для остальных. Тема на него не влияет.
 
 **Figma.** Отдельного компонента social-proof нет: используется библиотечный Badge, на XL-карточке — 2xs Pill. Старый `Social proof Badge` (Sellers-Cabinets, `11774:9520`) помечен Deprecated 2026-12-10.
@@ -284,7 +286,7 @@ Bindings: см. §2 «Цвет» — Filled на `Background/Tinted/*`, Outline 
 | Сценарий | Filled | Outline |
 |---|---|---|
 | Бейдж на нейтральной поверхности (Card, List) | ✅ | OK |
-| Бейдж на цветной картинке / image-фоне (ad card) | используй **`Type=Overlay`** (§7.1) | Outline тоже не гарантирует контраст |
+| Бейдж на цветной картинке / image-фоне (ad card) | используй **`Type=on Photo`** (§7.1) или цветной `Fill=Contrast`, кроме Neutral (§7.2) | Outline тоже не гарантирует контраст |
 | Бейдж на held-тёмной поверхности (XL-инфо, VIP+) | **`Surface=On dark`** / `Fill=Contrast` (§7.2) | ❌ |
 | Несколько бейджей в ряд (visual rhythm) | primary | secondary |
 | Counter / notification dot | ✅ | ⚠️ слабее заметен |
@@ -339,6 +341,8 @@ Bindings: см. §2 «Цвет» — Filled на `Background/Tinted/*`, Outline 
 ---
 
 ## История миграций
+
+**2026-12-16 — `Type=Overlay` → `Type=on Photo`.** Фон переведён с `Background/Overlay` на новый held-токен `Background/on Photo applied` (60 % чёрного в обеих темах; раньше в Dark было 70 %). Причина: оверлей — это затемнение под модальным окном, а не цвет бейджа. Число вариантов прежнее, 208. Записи ниже используют старое имя.
 
 **2026-12-16 — social-proof на библиотечном Badge (LIOS-3176).** Добавлены типы `Raspberry` и `Steel` (Fill=Contrast, 24 варианта) и `Overlay` 2xs. Матрица 183 → **208**. Контурные пилюли social-proof и raw hex `#EEF1F6` / `#5E7798` сняты, локальный `Social proof Badge` устарел. Палитра: шкалы Raspberry и Steel, `Decor/Raspberry`, `Decor/Steel` (COLOR-PALETTE §1.6, §2.10).
 

@@ -116,6 +116,7 @@ Orange уже имеет полную шкалу в палитре (введён
 | Inverted Primary | Zinc/900       | Zinc/50        |
 | Overlay          | alpha Black/40 | alpha Black/30 |
 | on Photo         | alpha Black/40 | alpha White/50 |
+| on Photo applied | alpha Black/40 | alpha Black/40 |
 | **Disabled**     | **Zinc/150**   | **Zinc/850**   |
 
 **Disabled** — **единственный фон для ВСЕХ залитых disabled-controls** (кнопки, ButtonIcon, поля, Select, checkbox, Switch, Slider, Radio, send-кнопка композера и т.п.). После консолидации 2026-10-11 все эти компоненты биндят **только** `Background/Disabled` — раньше заливка была размазана по `Background/Tertiary` (поля/checkbox) и `Background/Secondary` (Switch/Slider). См. §3.4.
@@ -124,9 +125,12 @@ Orange уже имеет полную шкалу в палитре (введён
 >
 > **Отменяет прежний фикс LIOS-2864 (2026-09-04):** раньше Disabled Dark держали на Zinc/900 (= `Background/Secondary`), полагаясь на то, что состояние-контрола и фон-область пространственно не пересекаются — но свод Disabled × Surfaces показал, что пересекаются (sticky action-bar на Secondary). Теперь зазор-ступень решает это тоном. Глиф/текст disabled — по-прежнему `Text&Icon/Disabled` / `Text&Icon/Tertiary`.
 
-**Overlay vs on Photo — не путать.**
-- **`Overlay`** (alpha Black/40 Light / Black/30 Dark) — затемняющий скрим. Full-screen диммер за Dialog/Sheet **и** подложка контролов поверх медиа (`ButtonIcon Type=Overlay`). В паре с `Text&Icon/White applied` (theme-invariant белый) гарантирует контраст иконки над произвольным фото.
-- **`on Photo`** (alpha Black/40 Light / **alpha White/50 Dark**) — photo-tint (лёгкая адаптивная вуаль на самом фото). **НЕ использовать как подложку под белые иконки**: в Dark это белый скрим, белая иконка на нём пропадает. Для overlay-контролов всегда `Background/Overlay`. См. composition-rules.md §11.
+**Оверлей, скрим и цвет на фото: три разные вещи (2026-12-16).**
+- **Оверлей**: затемнение экрана под модальным окном (Dialog, Sheet). Токен `Background/Overlay` (alpha Black/40 Light / Black/30 Dark). Для новых элементов на фото его не используем.
+- **Скрим**: градиент на самом фото, чтобы читались данные поверх него (цена, заголовок, имя продавца). Отдельного токена нет, рецепт в §2.12 «Затемнения на фото XL-карточки».
+- **Цвет на фото**: фон самой сущности, бейджа или кнопки, которая лежит на фото. Токен `Background/on Photo applied` (alpha Black/40, 60 % чёрного, **одинаково в обеих темах**) в паре с `Text&Icon/White applied`. Белый на нём даёт не меньше 5.2:1 даже на белом фото. Компоненты: `Badge Type=on Photo`, `ButtonIcon Type=on Photo`. См. composition-rules.md §11.
+- **`on Photo` без `applied`** адаптивный: в Dark это белый 50 %, белая иконка и белый текст на нём пропадают. Под белый контент берём только `on Photo applied`.
+- **Ещё на `Background/Overlay`, перевод отдельной задачей:** `Page Indicator / Numeric`, круг действия в Image Card, play-кнопка в List Item Video, верхний и нижний градиенты Stories.
 
 ### 2.2 Background / Tinted
 Цветные подложки для атомарных color-coded элементов: chat bubble, badge, chip с tinted-фоном, soft-кнопки.
@@ -361,6 +365,7 @@ Decor-примитивы (Purple/Pink/Cyan/Teal/Indigo + дополнения Or
 | `Text&Icon/Primary applied` | Zinc/50 (`#FAFAFA`) | Zinc/50 | основной текст и иконки на `Surface/Black applied` (XL, VIP+). 14.3:1 на Zinc/800 |
 | `Text&Icon/Secondary applied` | Zinc/400 (`#A1A1AA`) | Zinc/400 | вторичный текст и иконки на `Surface/Black applied`. 5.8:1 на Zinc/800 |
 | `Text&Icon/Tertiary applied` | Zinc/300 (`#D4D4D8`) | Zinc/300 | вторичный текст **поверх фото с затемнением** (дата, место, продавец на XL-плитке). Светлее `Secondary applied`, потому что фон под ним — фото, а не ровная поверхность |
+| `Background/on Photo applied` | alpha Black/40 (60 %) | alpha Black/40 (60 %) | фон бейджа или кнопки **на фото**, пара с `Text&Icon/White applied` (§2.1). Есть и paint-стиль |
 | `Background/Blue applied` | Blue/600 (`#2563EB`) | Blue/600 | held-синяя **поверхность** (coach mark, expressive-плитка, tier-бейдж, Badge Contrast=info) |
 | `Text&Icon/Blue applied` ⏳ | Blue/700 (`#1D4ED8`) | Blue/700 | held-синий **текст/иконка на белом** (глубже 600 ради контраста). ⏳ *как переменная пока не заведён — нет живого потребителя (см. §-Publish ниже)* |
 | `Background/Green applied` | Green/700 (`#15803D`) | Green/700 | held-зелёная **поверхность** под on-color-белый (Badge Contrast=good). Шейд 700 — white ≥AA (5.0) |
@@ -376,15 +381,15 @@ Decor-примитивы (Purple/Pink/Cyan/Teal/Indigo + дополнения Or
 - **Под шапкой продавца (List):** слой высотой 112, прижат к верху фото; alpha 0.72 → 0.6 → 0 на 0 / 50 / 100 %, то есть темнее всего сверху. Имя и рейтинг — `Text&Icon/White applied`, центры строк на 23 и 43 px от верха: контраст 6.9:1 и 5.9:1 даже на белом фото. Тень у текста не нужна.
 - **Под текстом плитки (Grid):** слой высотой 200, прижат к низу фото; alpha 0 → 0.45 → 0.72 → 0.85 на 0 / 30 / 60 / 100 %, то есть темнее всего снизу. Цена, заголовок и рейтинг — `Text&Icon/White applied`; дата, место и имя продавца — `Text&Icon/Tertiary applied`, их ставим не выше 55 % высоты слоя: выше контраст на светлом фото падает ниже AA.
 
-**Расширение — только от контекста, не спекулятивно.** Значения — алиасы на примитивы (не raw hex). Текущий состав: Primary / Secondary / Tertiary (текст, 2026-12) / White / Black / Blue / **Green / Red / Amber** (последние три — 2026-08-31, под Badge `Fill=Contrast`, семантические held-поверхности под on-color текст). Шейды подобраны под WCAG-цель on-color-текста (surface white ≥4.5, кроме Amber → пара с `Black applied`). **Known next-candidate — golden** (VIP/TOP tier: сейчас анти-паттерн `warning #FBBF24` или хардкод; заявка из Avatar/промо-плана LAA-4215); заводится на первой конкретной tier-задаче с реальной контраст-целью, тогда же подбирается shade.
+**Расширение — только от контекста, не спекулятивно.** Значения — алиасы на примитивы (не raw hex). Текущий состав: Primary / Secondary / Tertiary (текст, 2026-12) / White / Black / Blue / **Green / Red / Amber** (последние три — 2026-08-31, под Badge `Fill=Contrast`, семантические held-поверхности под on-color текст) / **on Photo** (фон бейджа и кнопки на фото, 2026-12-16). Шейды подобраны под WCAG-цель on-color-текста (surface white ≥4.5, кроме Amber → пара с `Black applied`). **Known next-candidate — golden** (VIP/TOP tier: сейчас анти-паттерн `warning #FBBF24` или хардкод; заявка из Avatar/промо-плана LAA-4215); заводится на первой конкретной tier-задаче с реальной контраст-целью, тогда же подбирается shade.
 
 > **Neutral held для фона бейджа намеренно НЕ заводим.** Для нейтральной contrast-поверхности held не работает: тёмный held-Zinc в Dark не отделяется от `Background/Primary` (Zinc/950). Нейтральный emphasis решается адаптивной парой `Accent/Primary` + `Text&Icon/Inverted W-B` (тёмный чип в Light / светлый в Dark, отделяется в обеих темах). См. `badge-spec.md §2 Fill=Contrast`.
 
 **Applied живёт и переменными, и paint-стилями.** Часть DS-компонентов потребляет цвет через paint-стили, а не variables — поэтому applied-токены **зеркалятся paint-стилями, привязанными к variable** (не raw hex). Applied — единственный слой, где стили faithful: paint-стиль не поддерживает режимы Light/Dark, а held-цвет одинаков в обеих темах (adaptive-цвет стилем не выразить корректно).
 
-**Зеркалятся стилями только held-поверхности.** Style-слой файла `App Color Palette` исторический (раздельные группы `Text/*`, `Icon/*`, `Background/*`). Paint-стилями продублированы **только held-фоны** `Background/{hue} applied` (их потребляют компоненты, читающие цвет через paint-стиль, а не variable). On-color-**содержимое** (`Text&Icon/White applied`, `Text&Icon/Black applied`) живёт **только переменной** — текущие потребители (Badge Contrast, Overlay) биндят его напрямую как variable, отдельные `Text/… applied` / `Icon/… applied` стили не заводились. Если появится style-потребитель on-color-контента — стиль(и) заводятся тогда, по легаси-конвенции (`Text/*` + `Icon/*`, bound к canonical-var).
+**Зеркалятся стилями только held-поверхности.** Style-слой файла `App Color Palette` исторический (раздельные группы `Text/*`, `Icon/*`, `Background/*`). Paint-стилями продублированы **только held-фоны** `Background/{hue} applied` и `Background/on Photo applied` (их потребляют компоненты, читающие цвет через paint-стиль, а не variable). On-color-**содержимое** (`Text&Icon/White applied`, `Text&Icon/Black applied`) живёт **только переменной** — текущие потребители (Badge Contrast, on Photo) биндят его напрямую как variable, отдельные `Text/… applied` / `Icon/… applied` стили не заводились. Если появится style-потребитель on-color-контента — стиль(и) заводятся тогда, по легаси-конвенции (`Text/*` + `Icon/*`, bound к canonical-var).
 
-**Фактическое состояние (сверка 2026-08-31; `Primary / Secondary / Tertiary applied` добавлены и опубликованы к 2026-12-16):**
+**Фактическое состояние (сверка 2026-08-31; `Primary / Secondary / Tertiary applied` добавлены и опубликованы к 2026-12-16, `on Photo applied` — 2026-12-16):**
 
 | Variable (canonical) | Paint-стиль |
 |---|---|
@@ -392,6 +397,7 @@ Decor-примитивы (Purple/Pink/Cyan/Teal/Indigo + дополнения Or
 | `Background/Green applied` (`2367:10`) | `Background/Green applied` (bound) |
 | `Background/Red applied` (`2367:11`) | `Background/Red applied` (bound) |
 | `Background/Amber applied` (`2367:12`) | `Background/Amber applied` (bound) |
+| `Background/on Photo applied` (`2466:10`) | `Background/on Photo applied` (bound) |
 | `Text&Icon/White applied` (`1026:7566`) | — (variable-only) |
 | `Text&Icon/Black applied` (`1026:7567`) | — (variable-only) |
 | `Border/White applied` (`2357:10`) | — (variable-only) |
