@@ -62,10 +62,11 @@ Figma: страница **🟢 Field family** (объединяющая — ку
 | **Filled** | заполнено, не в фокусе | `Border/Default` 1px | `Background/Secondary` |
 | **Error** | ошибка валидации | `Accent/Negative` 2px | `Background/Secondary` |
 | **Disabled** | недоступно | `Border/Disabled` | `Background/Disabled` |
-| **ReadOnly** | только чтение | `Border/Default` 1px | `Background/Tertiary` |
+| **ReadOnly** | только чтение (видим, не редактируем) | `Border/Default` 1px (оба Type) | прозрачный (оба Type) |
 
 - **Outline** — фон прозрачный (наследует поверхность), граница всегда.
 - **Filled** — фон `Background/Secondary`; граница появляется только в активных/ошибочных (`Focused/Editing/Error`), в остальном без границы.
+- **ReadOnly — «отступающее» поле** (2026-12-16, LAA-4767): read-only должен читаться **тише** редактируемого, а не активнее. Независимо от Type: **фон прозрачный** + `Border/Default` 1px + **значение `Text&Icon/Secondary`** (приглушено) + в trailing **замок** (`24 / LockSimple`) цветом `Text&Icon/Secondary`. Прежний `Background/Tertiary` (тёмная заливка) снят — он делал поле визуально активнее соседних. **Textarea ReadOnly** — без замка (нет trailing-слота): только прозрачный фон + бордер + приглушённое значение. *(Поле-пикер, открывающее выбор по тапу, — это `Select`, а не ReadOnly; см. input-v2-spec §ReadOnly≠пикер.)*
 - **Select:** вместо `Editing` — **`Open`** (меню раскрыто): граница `Border/Active` 2px, шеврон развёрнут вверх.
 
 > **Runtime-derived (заметка iOS).** На iOS `Focused/Editing/Filled` — производные от рантайма (first responder + наличие текста), это derived-состояния одной модели; в Figma — явные варианты. Расхождения нет: Figma-варианты = визуальные представления рантайм-состояний.
@@ -199,6 +200,8 @@ Textarea намеренно в grow-режиме (VERTICAL, min-height 64, top-a
 ---
 
 ## История
+
+**2026-12-16 — ReadOnly переосмыслен как «отступающее» поле (LAA-4767).** Жалоба дизайна: read-only инпут (`Background/Tertiary`) выглядел **активнее** редактируемых соседей (Tertiary темнее `Background/Secondary`). Канон развёрнут: ReadOnly теперь прозрачный фон + `Border/Default` 1px + значение `Text&Icon/Secondary` + замок `24 / LockSimple` (`Text&Icon/Secondary`). Применено к кубику `.=Field` + Input + Select (lg/md/sm × Filled/Outline) + Textarea (без замка). Search ReadOnly не имеет. Дубль-правило в `input-v2-spec.md`. Публикация — ручная.
 
 **2026-12-14 — цвет и отступ аффикса (LAA-4767).** Дев спросил цвет `Prefix`/`Suffix` в Error/Disabled — в спеке колонки под аффикс не было (gap в каноне). Зафиксировано: аффикс = `Text&Icon/Secondary` в активных состояниях, `Text&Icon/Tertiary` в Disabled, **не красный** в Error (статичный контекст, не трекает фокус/ошибку); Prefix↔Content = `spacing/1` (4), плотнее иконочного слота. См. §Аффиксы. Дубль-правило внесено и в `input-v2-spec.md`.
 

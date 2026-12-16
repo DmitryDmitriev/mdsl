@@ -116,7 +116,7 @@ Textarea wrapper (COMPONENT per variant)
 | Filled | `Background/Secondary` | — | `Text&Icon/Primary` | `Text&Icon/Secondary` |
 | Error | `Background/Secondary` | 1px `Accent/Negative` (INSIDE) | `Text&Icon/Primary` | **`Accent/Negative`** |
 | Disabled | `Background/Disabled` | — | `Text&Icon/Tertiary` (вкл. placeholder) | `Text&Icon/Tertiary` |
-| ReadOnly | `Background/Tertiary` | — | `Text&Icon/Primary` | `Text&Icon/Secondary` |
+| ReadOnly | transparent | 1px `Border/Default` (INSIDE) | `Text&Icon/Secondary` (приглушено) | `Text&Icon/Secondary` |
 
 ### Outline (Type=Outline)
 
@@ -127,7 +127,9 @@ Textarea wrapper (COMPONENT per variant)
 | Filled | transparent | 1px `Border/Default` (INSIDE) | `Text&Icon/Primary` | `Text&Icon/Secondary` |
 | Error | transparent | 1px `Accent/Negative` (INSIDE) | `Text&Icon/Primary` | **`Accent/Negative`** |
 | Disabled | transparent | 1px `Border/Disabled` (INSIDE) | `Text&Icon/Tertiary` (вкл. placeholder) | `Text&Icon/Tertiary` |
-| ReadOnly | transparent | 1px `Border/Default` (INSIDE) | `Text&Icon/Primary` | `Text&Icon/Secondary` |
+| ReadOnly | transparent | 1px `Border/Default` (INSIDE) | `Text&Icon/Secondary` (приглушено) | `Text&Icon/Secondary` |
+
+> **ReadOnly — «отступающее» поле** (2026-12-16, LAA-4767): оба Type — прозрачный фон + 1px `Border/Default` + значение `Text&Icon/Secondary` (приглушено). Прежний Filled-фон `Background/Tertiary` снят. Замка **нет** (у Textarea нет trailing-слота; растущее многострочное поле) — read-only читается через приглушённый hollow-вид. Канон field-семейства — [field-spec §Состояния](./field-spec.md).
 
 **counter-text — per-state цвет** (правка 2026-06-01 вечер):
 

@@ -88,7 +88,7 @@ Input v2 (COMPONENT) — VERTICAL, HUG, gap = spacing/1 (4)
 | Default, Filled, Disabled, ReadOnly | `border/default` (1 px) | нет |
 | Focused, Editing, Error | `border/emphasis` (2 px) | **есть** (2 px) |
 
-**Filled — обводка в активных/ошибочных состояниях (изменено 2026-07-01).** Раньше у Type=Filled обводки не было ни в одном состоянии — из-за этого Filled Focused визуально не отличался от Filled Default (одинаковый фон `Background/Secondary`, разница только в цвете текста). Теперь Filled получает **2px обводку** в `Focused`, `Editing` и `Error` — так же, как Outline. В остальных состояниях (Default / Filled / Disabled / ReadOnly) Filled остаётся без обводки.
+**Filled — обводка в активных/ошибочных состояниях (изменено 2026-07-01).** Раньше у Type=Filled обводки не было ни в одном состоянии — из-за этого Filled Focused визуально не отличался от Filled Default (одинаковый фон `Background/Secondary`, разница только в цвете текста). Теперь Filled получает **2px обводку** в `Focused`, `Editing` и `Error` — так же, как Outline. В остальных состояниях (Default / Filled / Disabled) Filled остаётся без обводки. **ReadOnly — исключение (с 2026-12-16):** 1px `Border/Default` на прозрачном фоне (оба Type), см. §ReadOnly «отступающее» поле.
 
 Цвет обводки (для обоих Type) — см. таблицу цветов ниже: Focused/Editing → `Border/Active`, Error → `Accent/Negative`.
 
@@ -110,7 +110,7 @@ Input v2 (COMPONENT) — VERTICAL, HUG, gap = spacing/1 (4)
 | **Filled** | `Background/Secondary` | Outline: `Border/Default` · Filled: нет | `Text&Icon/Primary` | `Text&Icon/Secondary` | `Text&Icon/Tertiary` | `Text&Icon/Secondary` | — |
 | **Error** | `Background/Secondary` | `Accent/Negative` (2px, оба Type) | `Text&Icon/Primary` | `Accent/Negative` | `Accent/Negative` | `Accent/Negative` | — |
 | **Disabled** | `Background/Disabled` | Outline: `Border/Disabled` · Filled: нет | `Text&Icon/Tertiary` | `Text&Icon/Tertiary` | `Text&Icon/Tertiary` | `Text&Icon/Tertiary` | — |
-| **ReadOnly** | `Background/Tertiary` | Outline: `Border/Default` · Filled: нет | `Text&Icon/Primary` | `Text&Icon/Secondary` | `Text&Icon/Tertiary` | `Text&Icon/Secondary` | — |
+| **ReadOnly** | прозрачный (оба Type) | `Border/Default` 1px (оба Type) | `Text&Icon/Secondary` (приглушено) | `Text&Icon/Secondary` | `Text&Icon/Secondary` | `Text&Icon/Secondary` (замок) | — |
 
 **Примечания:**
 - **Supporting-текст (унификация C1, 2026-10-15):** в покое (Default/Focused/Editing/Filled/ReadOnly) — `Text&Icon/Secondary`; в **Disabled** — `Text&Icon/Tertiary` (приглушён, как весь контент disabled-поля); в **Error** — `Accent/Negative`. В таблице состояний колонку Supporting читать по этому правилу (прежний Tertiary для покоя снят).
@@ -118,7 +118,7 @@ Input v2 (COMPONENT) — VERTICAL, HUG, gap = spacing/1 (4)
 - **Аффикс (Prefix/Suffix — валюта/единица, LAA-4767, 2026-12-14):** в таблице отдельной колонки нет; правило — аффикс = `Text&Icon/Secondary` во всех активных состояниях (Default/Focused/Editing/Filled/**Error**/ReadOnly), `Text&Icon/Tertiary` в **Disabled**. В Error **не красный** (статичный контекст, не часть сигнала ошибки). Не `Tertiary` в активных — нечитаем на белом (~1.5:1). Отступ Prefix↔значение = `spacing/1` (4), плотнее иконочного слота. Канон — в [field-spec §Аффиксы](./field-spec.md).
 - `Focused` показывает **пустое** поле (placeholder + каретка перед ним) — это «начало ввода». Поле в фокусе **со значением** — это отдельное состояние `Editing` (каретка после значения).
 
-> **`ReadOnly` ≠ поле-с-пикером (важно для сборки экранов и Code Connect).** `State=ReadOnly` (`Background/Tertiary`) — это **статичное поле-дисплей**: показывает зафиксированное значение, которое пользователь не редактирует и **не выбирает** (тап ничего не открывает). Приглушённый фон Tertiary — намеренный сигнал «неактивно».
+> **`ReadOnly` ≠ поле-с-пикером (важно для сборки экранов и Code Connect).** `State=ReadOnly` — это **статичное поле-дисплей**: показывает зафиксированное значение, которое пользователь не редактирует и **не выбирает** (тап ничего не открывает). Визуально — **«отступающее» поле** (2026-12-16, LAA-4767): прозрачный фон + `Border/Default` 1px + приглушённое значение `Text&Icon/Secondary` + замок `24 / LockSimple`. Прежний `Background/Tertiary` снят: тёмная заливка делала read-only активнее редактируемых соседей — ровно наоборот нужному сигналу «неактивно».
 > **Поле, по тапу которого открывается пикер/меню выбора** (валюта, единица, категория — напр. селектор `TT$` на «Цена услуги») — это **не Input и не ReadOnly, а компонент [`Select`](./select-spec.md)** (Field + шеврон → overlay). Select в покое живёт на chrome Field (`Background/Secondary`) — поэтому в макетах такое поле корректно выглядит «Filled/Secondary», а не Tertiary. Ошибка — собирать его инстансом `Input`; правильно — инстанс `Select`. См. [screen-assembly-spec §6](./screen-assembly-spec.md).
 
 ### Каретка (курсор)
