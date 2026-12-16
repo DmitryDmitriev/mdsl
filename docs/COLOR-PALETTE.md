@@ -62,7 +62,25 @@
 | **Teal**   | `#F0FDFA` | `#CCFBF1` | `#2DD4BF` | `#14B8A6` | `#0F766E` | `#115E59` | `#134E4A` |
 | **Indigo** | `#EEF2FF` | `#E0E7FF` | `#818CF8` | `#6366F1` | `#4F46E5` | `#3730A3` | `#312E81` |
 
-Источник: Tailwind CSS v3 palette (de-facto industry baseline). При появлении brand-aesthetic требований — пересматриваем точечно.
+**Продуктовые decor-шкалы** (social-proof, не Tailwind; введены 2026-12-10):
+
+| Шаг | Raspberry | Steel |
+|---|---|---|
+| 50 | `#FFFAFB` | `#F8FAFD` |
+| 100 | `#FFF5F7` | `#F0F5FB` |
+| 200 | `#FFE0E7` | `#E0E8F4` |
+| 300 | `#FFC4D0` | `#C4D1E2` |
+| 400 | `#F55F7E` | `#A2BBDD` |
+| 500 | `#EA1F49` | `#7C98BC` |
+| **600** | **`#C51345`** | **`#5E7798`** |
+| 700 | `#8E003F` | `#496282` |
+| 800 | `#730035` | `#324865` |
+| 900 | `#5C002C` | `#1F3551` |
+| 950 | `#3D001D` | `#0C213B` |
+
+Старый путь `More Color/Raspberry/*` в Figma — легаси, в новых узлах использовать `Raspberry/*`.
+
+Источник остальных decor-шкал: Tailwind CSS v3 palette (de-facto industry baseline). При появлении brand-aesthetic требований — пересматриваем точечно.
 
 Полные шкалы (`50/100/200/300/400/500/600/700/800/900/950`) заведены в Figma `App Color Palette` (collection «Base Color», single Light mode) — 2026-05-25.
 
@@ -233,12 +251,15 @@ Orange уже имеет полную шкалу в палитре (введён
 | Inverted B-W  | Zinc/950         | White/Main      |
 | White applied | White/Main       | White/Main      |
 | Black applied | Zinc/950         | Zinc/950        |
+| Primary applied | Zinc/50        | Zinc/50         |
+| Secondary applied | Zinc/400     | Zinc/400        |
+| Tertiary applied | Zinc/300      | Zinc/300        |
 | Positive      | Accent/Positive  | Green/400       |
 | Negative      | Accent/Negative  | Red/400         |
 | Warning       | Accent/Warning   | Amber/400       |
 | Link          | Accent/Link      | Blue/400        |
 
-**White applied / Black applied** — held (theme-invariant, значение одинаково в Light/Dark). Полный applied-слой (+ `Blue applied`) и правило применения — в §2.12 / §3.9.
+**White / Black / Primary / Secondary / Tertiary applied** — held (theme-invariant, значение одинаково в Light/Dark). Полный applied-слой (+ `Blue applied`) и правило применения — в §2.12 / §3.9.
 
 **Tertiary vs Disabled:**
 - **Tertiary** — *вспомогательный текст 3-го уровня* (placeholders, captions с минимальным весом). Активный, читаемый.
@@ -304,11 +325,11 @@ Monochromatic-токен для outline-вариантов компоненто�
 
 ### 2.10 Decor — статус «в тестах»
 
-Decor-примитивы (Purple/Pink/Cyan/Teal/Indigo + дополнения Orange — см. §1.6) введены, но **семантическая обвязка ещё не зафиксирована**. То есть нет канонических токенов уровня `Background/Decor/*` / `Text&Icon/on Decor/*` и нет жёсткого правила «когда decor, когда semantic».
+Decor-примитивы (Purple/Pink/Cyan/Teal/Indigo + дополнения Orange — см. §1.6) введены, но **семантическая обвязка ещё не зафиксирована**. Исключение — два токена social-proof (2026-12-10): `Decor/Raspberry` = Raspberry/600 (`#C51345`, «Популярное») и `Decor/Steel` = Steel/600 (`#5E7798`, «Новое»). Оба одинаковы в Light и Dark, текст и иконка на них — `Text&Icon/White applied` (см. `badge-spec.md` §7.2). В остальном нет канонических токенов уровня `Background/Decor/*` / `Text&Icon/on Decor/*` и нет жёсткого правила «когда decor, когда semantic».
 
-**Причина:** ситуативные кейсы (VIP, Hot, Most viewed, Sale и т.п.) сейчас в фазе экспериментов в продуктовых задачах. До того как mapping `decor color ↔ semantic role` устаканится в реальных паттернах, преждевременно кодифицировать его в spec'е — иначе получим жёсткую привязку, которую потом тяжело отвязать.
+**Причина:** ситуативные кейсы (VIP, Hot, Sale и т.п.) сейчас в фазе экспериментов в продуктовых задачах. До того как mapping `decor color ↔ semantic role` устаканится в реальных паттернах, преждевременно кодифицировать его в spec'е — иначе получим жёсткую привязку, которую потом тяжело отвязать.
 
-**Как пользоваться сейчас:**
+**Как пользоваться сейчас** (кроме `Decor/Raspberry` и `Decor/Steel` — их брать токеном):
 - В Figma — через primitives (`Purple/700`, `Cyan/50` и т.п.) напрямую.
 - В коде — ссылаться на хексы или primitives без semantic-роли.
 - Контраст текста на плашке проверять руками (типичная пара — `*/50` фон + `*/700` текст в Light; `*/900` фон + `*/50` текст в Dark — даёт 6:1+).
@@ -336,7 +357,10 @@ Decor-примитивы (Purple/Pink/Cyan/Teal/Indigo + дополнения Or
 | Токен | Light | Dark | Назначение |
 |---|---|---|---|
 | `Text&Icon/White applied` | White/Main | White/Main | held-белый: on-color текст/иконка поверх произвольного медиа и цветных held-поверхностей |
-| `Text&Icon/Black applied` | Zinc/950 | Zinc/950 | held-почти-чёрный (симметрично White applied) |
+| `Text&Icon/Black applied` | Zinc/950 | Zinc/950 | held-почти-чёрный (симметрично White applied). Он же основа градиентов-затемнений на фото XL-карточки (см. ниже) |
+| `Text&Icon/Primary applied` | Zinc/50 (`#FAFAFA`) | Zinc/50 | основной текст и иконки на `Surface/Black applied` (XL, VIP+). 14.3:1 на Zinc/800 |
+| `Text&Icon/Secondary applied` | Zinc/400 (`#A1A1AA`) | Zinc/400 | вторичный текст и иконки на `Surface/Black applied`. 5.8:1 на Zinc/800 |
+| `Text&Icon/Tertiary applied` | Zinc/300 (`#D4D4D8`) | Zinc/300 | вторичный текст **поверх фото с затемнением** (дата, место, продавец на XL-плитке). Светлее `Secondary applied`, потому что фон под ним — фото, а не ровная поверхность |
 | `Background/Blue applied` | Blue/600 (`#2563EB`) | Blue/600 | held-синяя **поверхность** (coach mark, expressive-плитка, tier-бейдж, Badge Contrast=info) |
 | `Text&Icon/Blue applied` ⏳ | Blue/700 (`#1D4ED8`) | Blue/700 | held-синий **текст/иконка на белом** (глубже 600 ради контраста). ⏳ *как переменная пока не заведён — нет живого потребителя (см. §-Publish ниже)* |
 | `Background/Green applied` | Green/700 (`#15803D`) | Green/700 | held-зелёная **поверхность** под on-color-белый (Badge Contrast=good). Шейд 700 — white ≥AA (5.0) |
@@ -347,15 +371,20 @@ Decor-примитивы (Purple/Pink/Cyan/Teal/Indigo + дополнения Or
 
 **Поверхность (600) и текст-на-белом (700) — намеренно разные shade'ы**: поверхностный тон на ступень светлее, текстовый глубже ради контраста на белом. Scopes токенов это фиксируют (`FRAME_FILL`/`SHAPE_FILL` у поверхности, `TEXT_FILL`/`SHAPE_FILL` у текста).
 
-**Расширение — только от контекста, не спекулятивно.** Значения — алиасы на примитивы (не raw hex). Текущий состав: White / Black / Blue / **Green / Red / Amber** (последние три — 2026-08-31, под Badge `Fill=Contrast`, семантические held-поверхности под on-color текст). Шейды подобраны под WCAG-цель on-color-текста (surface white ≥4.5, кроме Amber → пара с `Black applied`). **Known next-candidate — golden** (VIP/TOP tier: сейчас анти-паттерн `warning #FBBF24` или хардкод; заявка из Avatar/промо-плана LAA-4215); заводится на первой конкретной tier-задаче с реальной контраст-целью, тогда же подбирается shade.
+**Затемнения на фото XL-карточки (LIOS-3176, 2026-12-16).** Основа градиента — `Text&Icon/Black applied` (Zinc/950, `#09090B`), отдельного токена scrim нет. Чистый `#000000` не используем.
+- Ниже указана **непрозрачность (alpha)**: 0 — затемнения нет, 1 — сплошной цвет. 0 % — верх слоя затемнения, 100 % — низ.
+- **Под шапкой продавца (List):** слой высотой 112, прижат к верху фото; alpha 0.72 → 0.6 → 0 на 0 / 50 / 100 %, то есть темнее всего сверху. Имя и рейтинг — `Text&Icon/White applied`, центры строк на 23 и 43 px от верха: контраст 6.9:1 и 5.9:1 даже на белом фото. Тень у текста не нужна.
+- **Под текстом плитки (Grid):** слой высотой 200, прижат к низу фото; alpha 0 → 0.45 → 0.72 → 0.85 на 0 / 30 / 60 / 100 %, то есть темнее всего снизу. Цена, заголовок и рейтинг — `Text&Icon/White applied`; дата, место и имя продавца — `Text&Icon/Tertiary applied`, их ставим не выше 55 % высоты слоя: выше контраст на светлом фото падает ниже AA.
 
-> **Neutral held намеренно НЕ заводим.** Для нейтральной contrast-поверхности held не работает: тёмный held-Zinc в Dark не отделяется от `Background/Primary` (Zinc/950). Нейтральный emphasis решается адаптивной парой `Accent/Primary` + `Text&Icon/Inverted W-B` (тёмный чип в Light / светлый в Dark, отделяется в обеих темах). См. `badge-spec.md §2 Fill=Contrast`.
+**Расширение — только от контекста, не спекулятивно.** Значения — алиасы на примитивы (не raw hex). Текущий состав: Primary / Secondary / Tertiary (текст, 2026-12) / White / Black / Blue / **Green / Red / Amber** (последние три — 2026-08-31, под Badge `Fill=Contrast`, семантические held-поверхности под on-color текст). Шейды подобраны под WCAG-цель on-color-текста (surface white ≥4.5, кроме Amber → пара с `Black applied`). **Known next-candidate — golden** (VIP/TOP tier: сейчас анти-паттерн `warning #FBBF24` или хардкод; заявка из Avatar/промо-плана LAA-4215); заводится на первой конкретной tier-задаче с реальной контраст-целью, тогда же подбирается shade.
+
+> **Neutral held для фона бейджа намеренно НЕ заводим.** Для нейтральной contrast-поверхности held не работает: тёмный held-Zinc в Dark не отделяется от `Background/Primary` (Zinc/950). Нейтральный emphasis решается адаптивной парой `Accent/Primary` + `Text&Icon/Inverted W-B` (тёмный чип в Light / светлый в Dark, отделяется в обеих темах). См. `badge-spec.md §2 Fill=Contrast`.
 
 **Applied живёт и переменными, и paint-стилями.** Часть DS-компонентов потребляет цвет через paint-стили, а не variables — поэтому applied-токены **зеркалятся paint-стилями, привязанными к variable** (не raw hex). Applied — единственный слой, где стили faithful: paint-стиль не поддерживает режимы Light/Dark, а held-цвет одинаков в обеих темах (adaptive-цвет стилем не выразить корректно).
 
 **Зеркалятся стилями только held-поверхности.** Style-слой файла `App Color Palette` исторический (раздельные группы `Text/*`, `Icon/*`, `Background/*`). Paint-стилями продублированы **только held-фоны** `Background/{hue} applied` (их потребляют компоненты, читающие цвет через paint-стиль, а не variable). On-color-**содержимое** (`Text&Icon/White applied`, `Text&Icon/Black applied`) живёт **только переменной** — текущие потребители (Badge Contrast, Overlay) биндят его напрямую как variable, отдельные `Text/… applied` / `Icon/… applied` стили не заводились. Если появится style-потребитель on-color-контента — стиль(и) заводятся тогда, по легаси-конвенции (`Text/*` + `Icon/*`, bound к canonical-var).
 
-**Фактическое состояние (сверка 2026-08-31):**
+**Фактическое состояние (сверка 2026-08-31; `Primary / Secondary / Tertiary applied` добавлены и опубликованы к 2026-12-16):**
 
 | Variable (canonical) | Paint-стиль |
 |---|---|
@@ -366,6 +395,9 @@ Decor-примитивы (Purple/Pink/Cyan/Teal/Indigo + дополнения Or
 | `Text&Icon/White applied` (`1026:7566`) | — (variable-only) |
 | `Text&Icon/Black applied` (`1026:7567`) | — (variable-only) |
 | `Border/White applied` (`2357:10`) | — (variable-only) |
+| `Text&Icon/Primary applied` (`2454:10`) | — (variable-only) |
+| `Text&Icon/Secondary applied` (`2454:11`) | — (variable-only) |
+| `Text&Icon/Tertiary applied` (`2462:10`) | — (variable-only) |
 
 > `Text&Icon/Blue applied` (held-синий текст на белом, §2.12-таблица) как переменная **пока не заведён** — нет живого потребителя; заводится на первой задаче, где held-синий текст сядет на светлый фон. Значение held всегда живёт в variable; стиль — тонкая обёртка для style-потребителей.
 
@@ -430,7 +462,7 @@ Decor-примитивы (Purple/Pink/Cyan/Teal/Indigo + дополнения Or
 
 ### 3.8 Decor vs Semantic — обсуждается
 
-Decor-примитивы введены, но правило «когда decor, когда semantic» **ещё не зафиксировано** — см. §2.10. Сейчас в фазе тестов.
+Decor-примитивы введены, но правило «когда decor, когда semantic» **ещё не зафиксировано** — см. §2.10. Сейчас в фазе тестов. Исключение — social-proof на объявлениях: «Популярное» = `Decor/Raspberry`, «Новое» = `Decor/Steel`.
 
 Текущая мысль (которая может ещё меняться):
 - **Semantic** — функциональный смысл (состояние системы).
