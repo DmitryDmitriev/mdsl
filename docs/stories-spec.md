@@ -132,7 +132,7 @@ Chrome **не привязан к медиа** — он привязан к эк
 
 | Приём | Спецификация |
 |---|---|
-| **Top scrim** | Вертикальный градиент сверху: `Background/Overlay` 0% → ~40% на высоту `inset-top + top chrome + ~24`. Гарантирует читаемость прогресс-бара, close, header |
+| **Top scrim** | Вертикальный градиент сверху (пока на `Background/Overlay`, перевод на стили скрима из COLOR-PALETTE §2.12 отдельной задачей): `Background/Overlay` 0% → ~40% на высоту `inset-top + top chrome + ~24`. Гарантирует читаемость прогресс-бара, close, header |
 | **Bottom scrim** | Зеркальный градиент снизу под bottom chrome (если есть реплай/CTA) |
 | **Прогресс-бар — белая палитра** | Активный = **`White/Main`** (#FFFFFF), трек = **`White 40`** (белый @ 40%). Оба из White-шкалы — **theme-invariant**, не инвертируются в Dark. Заготовку с `Border/Active`/`Border/Default` поправить. + top scrim как страховка над светлой медиа |
 | **Тексты** | Поверх медиа — цвет `Text&Icon` «White applied» (`White/Main`, theme-invariant) на scrim или с собственной подложкой. Не полагаться на «обычно тёмное фото» |
@@ -192,7 +192,7 @@ Chrome **не привязан к медиа** — он привязан к эк
 | Сегмент active (story) | #FFFFFF | `White/Main` |
 | Сегмент track (story) | белый @ 40% | `White 40` |
 | Текст поверх медиа | #FFFFFF (theme-invariant) | `Text&Icon` «White applied» |
-| Scrim | `Background/Overlay` градиент | `Background/Overlay` |
+| Scrim | `Background/Overlay` градиент (пока, см. Top scrim) | `Background/Overlay` |
 
 ---
 
